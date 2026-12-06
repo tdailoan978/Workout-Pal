@@ -1,0 +1,2449 @@
+{
+  "version": 2,
+  "source": "Workouts.md",
+  "defaults": {
+    "restCompound": 120,
+    "restAccessory": 60,
+    "restHold": 30,
+    "transition": 5
+  },
+  "rules": [
+    "Stop 1-3 reps short of failure (1-3 RIR); isolation closer to failure.",
+    "When you hit the top of the rep range on every set, add weight next time.",
+    "\"3 s down\" means lower for 3 seconds.",
+    "Rest 2 min on heavy lifts, 60-90 s on accessories. In a superset, rest only after each round.",
+    "SS = superset: alternate the two exercises.",
+    "No straps on rows, pulldowns or pull-ups; deadlifts last heavy set only.",
+    "Deload every 6-8 weeks: about half the sets, lighter weights."
+  ],
+  "jointRules": [
+    {
+      "title": "Left hip",
+      "points": [
+        "Shoulder-width stance or narrower; avoid wide squats, sumo and deep hinges.",
+        "If it pinches, stop the range there. Don't push through."
+      ]
+    },
+    {
+      "title": "Left shoulder",
+      "points": [
+        "Avoid heavy rear-delt raises, upright rows, behind-neck and heavy overhead barbell pressing.",
+        "Use landmine presses and cables instead.",
+        "Don't stretch it hard: it needs stability, not flexibility."
+      ]
+    },
+    {
+      "title": "Tendon pain rule",
+      "points": [
+        "Pain up to 3/10 is OK if it's gone by the next morning.",
+        "Worse than 3/10 or still there next day: reduce weight or range for a week."
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "lower-a",
+      "name": "Lower A",
+      "subtitle": "Glutes and calves",
+      "minutes": 85,
+      "kind": "lift",
+      "days": {
+        "holiday": "Mon",
+        "school": "Day 1"
+      },
+      "blocks": [
+        {
+          "id": "lower-a-warmup-cardio",
+          "section": "warmup",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Warm-up cardio",
+          "minutes": [
+            5,
+            5
+          ],
+          "cue": "Easy pace, just get warm",
+          "choices": [
+            "Bike",
+            "Incline walk"
+          ]
+        },
+        {
+          "id": "lower-a-spanish-squat-hold",
+          "section": "warmup",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Spanish squat hold",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 45
+          },
+          "perSide": false,
+          "load": "band",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Band behind knees, shins vertical, firm 70% effort",
+          "notes": "Sit back with your shins vertical; hold at about 70% effort.",
+          "tags": [
+            "tendon",
+            "knee"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "lower-a-hip-thrust",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Barbell hip thrust",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 6,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 120,
+          "rampUpSets": true,
+          "tempo": "2 s squeeze at the top",
+          "cue": "Chin tucked, squeeze hard at the top",
+          "notes": "",
+          "tags": [
+            "glutes"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "lower-a-squat",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Hack squat",
+          "choices": [
+            "Hack squat",
+            "Heel-elevated goblet squat"
+          ],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 6,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 120,
+          "rampUpSets": false,
+          "tempo": "3 s down",
+          "cue": "Narrow stance, control down, pain-free depth",
+          "notes": "Narrow stance; depth only as far as it's pain-free.",
+          "tags": [
+            "quads"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "lower-a-bulgarian-split-squat",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Bulgarian split squat",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "reps",
+            "min": 8,
+            "max": 12
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 90,
+          "rampUpSets": false,
+          "tempo": "3 s down",
+          "cue": "Lean slightly forward to load the glutes",
+          "notes": "Lean slightly forward for glutes.",
+          "tags": [
+            "glutes",
+            "quads"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "lower-a-abduction-calf-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "lower-a-hip-abduction",
+              "name": "Hip abduction machine",
+              "choices": [
+                "Hip abduction machine",
+                "Cable abduction"
+              ],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 12,
+                "max": 20
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Last set to failure",
+              "notes": "Last set to failure.",
+              "tags": [
+                "glutes"
+              ],
+              "toFailureLastSet": true,
+              "logPain": false
+            },
+            {
+              "id": "lower-a-standing-calf-raise",
+              "name": "Standing calf raise",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": "3 s down, 2 s pause in the bottom stretch, 1 s up",
+              "cue": "Slow down, pause deep in the stretch",
+              "notes": "Tendon focus.",
+              "tags": [
+                "tendon",
+                "calves"
+              ],
+              "toFailureLastSet": false,
+              "logPain": true
+            }
+          ]
+        },
+        {
+          "id": "lower-a-core-grip-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "lower-a-hanging-knee-raise",
+              "name": "Hanging knee raise to leg raise",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 15
+              },
+              "perSide": false,
+              "load": "bodyweight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Curl your pelvis up",
+              "notes": "Curl your pelvis up; doubles as grip work.",
+              "tags": [
+                "abs",
+                "grip"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "lower-a-farmers-carry",
+              "name": "Farmer's carry",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "meters",
+                "min": 30,
+                "max": 40
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Heavy, walk tall",
+              "notes": "Heavy; walk tall.",
+              "tags": [
+                "grip"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "lower-a-finisher-cardio",
+          "section": "main",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cardio",
+          "minutes": [
+            20,
+            30
+          ],
+          "cue": "Easy, conversational pace",
+          "choices": [
+            "Incline walk",
+            "Bike"
+          ]
+        },
+        {
+          "id": "lower-a-cooldown",
+          "section": "cooldown",
+          "type": "note",
+          "schedule": "both",
+          "optional": false,
+          "text": "Do 2-3 stretches from the daily mobility routine for the muscles you just trained."
+        }
+      ]
+    },
+    {
+      "id": "upper-a",
+      "name": "Upper A",
+      "subtitle": "Back emphasis, chest maintenance",
+      "minutes": 85,
+      "kind": "lift",
+      "days": {
+        "holiday": "Tue",
+        "school": "Day 2"
+      },
+      "blocks": [
+        {
+          "id": "upper-a-warmup-cardio",
+          "section": "warmup",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Warm-up cardio",
+          "minutes": [
+            5,
+            5
+          ],
+          "cue": "Easy pace, just get warm",
+          "choices": [
+            "Bike",
+            "Incline walk"
+          ]
+        },
+        {
+          "id": "upper-a-external-rotation-hold",
+          "section": "warmup",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cable or band external rotation hold",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 30
+          },
+          "perSide": true,
+          "load": "band",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Elbow at side, firm steady hold at 70%",
+          "notes": "Cable or band; hold at about 70% effort.",
+          "tags": [
+            "tendon",
+            "shoulder"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "upper-a-pull-up",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Pull-up",
+          "choices": [
+            "Pull-up",
+            "Lat pulldown"
+          ],
+          "sets": 4,
+          "target": {
+            "type": "reps",
+            "min": 6,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "bodyweight-plus",
+          "rest": 120,
+          "rampUpSets": true,
+          "tempo": null,
+          "cue": "Double overhand, full hang at the bottom",
+          "notes": "Add weight once 10+ reps is easy. Double overhand, full hang at the bottom. No straps.",
+          "tags": [
+            "back",
+            "grip"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "upper-a-incline-db-press",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Incline dumbbell press",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 6,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 120,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Controlled, chest maintenance",
+          "notes": "Chest maintenance.",
+          "tags": [
+            "chest"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "upper-a-row-press-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 90,
+          "exercises": [
+            {
+              "id": "upper-a-chest-supported-row",
+              "name": "Chest-supported row",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 90,
+              "rampUpSets": false,
+              "tempo": "1 s squeeze",
+              "cue": "Squeeze shoulder blades for 1 s",
+              "notes": "",
+              "tags": [
+                "back"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "upper-a-landmine-press",
+              "name": "Half-kneeling landmine press",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 10
+              },
+              "perSide": true,
+              "load": "weight",
+              "rest": 90,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Smooth press, shoulder stays stable",
+              "notes": "Shoulder-friendly pressing.",
+              "tags": [
+                "shoulder"
+              ],
+              "toFailureLastSet": false,
+              "logPain": true
+            }
+          ]
+        },
+        {
+          "id": "upper-a-facepull-hang-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "upper-a-face-pull",
+              "name": "Cable face pull",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 15,
+                "max": 20
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Light and controlled",
+              "notes": "Light, controlled; good for the left shoulder.",
+              "tags": [
+                "shoulder"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "upper-a-dead-hang",
+              "name": "Dead hang",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "max-seconds",
+                "min": 0,
+                "max": 0
+              },
+              "perSide": false,
+              "load": "bodyweight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Hang as long as you can",
+              "notes": "Grip and shoulder health.",
+              "tags": [
+                "grip",
+                "shoulder"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "upper-a-arm-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": true,
+          "rounds": 2,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "upper-a-ez-bar-curl",
+              "name": "EZ-bar curl",
+              "choices": [],
+              "sets": 2,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "No swinging",
+              "notes": "",
+              "tags": [
+                "arms"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "upper-a-rope-pushdown",
+              "name": "Rope pushdown",
+              "choices": [],
+              "sets": 2,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Lock elbows at your sides",
+              "notes": "",
+              "tags": [
+                "arms"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "upper-a-finisher-cardio",
+          "section": "main",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cardio",
+          "minutes": [
+            20,
+            30
+          ],
+          "cue": "Easy, conversational pace",
+          "choices": [
+            "Incline walk",
+            "Bike"
+          ]
+        },
+        {
+          "id": "upper-a-cooldown",
+          "section": "cooldown",
+          "type": "note",
+          "schedule": "both",
+          "optional": false,
+          "text": "Do 2-3 stretches from the daily mobility routine for the muscles you just trained."
+        }
+      ]
+    },
+    {
+      "id": "lower-b",
+      "name": "Lower B",
+      "subtitle": "Lower back and hamstrings",
+      "minutes": 85,
+      "kind": "lift",
+      "days": {
+        "holiday": "Thu",
+        "school": "Day 4"
+      },
+      "blocks": [
+        {
+          "id": "lower-b-warmup-cardio",
+          "section": "warmup",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Warm-up cardio",
+          "minutes": [
+            5,
+            5
+          ],
+          "cue": "Easy pace, just get warm",
+          "choices": [
+            "Bike",
+            "Incline walk"
+          ]
+        },
+        {
+          "id": "lower-b-spanish-squat-hold",
+          "section": "warmup",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Spanish squat hold",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 45
+          },
+          "perSide": false,
+          "load": "band",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Band behind knees, shins vertical, firm 70% effort",
+          "notes": "Sit back with your shins vertical; hold at about 70% effort.",
+          "tags": [
+            "tendon",
+            "knee"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "lower-b-trap-bar-deadlift",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Trap-bar deadlift",
+          "choices": [],
+          "sets": 4,
+          "target": {
+            "type": "reps",
+            "min": 4,
+            "max": 6
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 120,
+          "rampUpSets": true,
+          "tempo": null,
+          "cue": "Brace, push the floor away",
+          "notes": "Use high handles if your hip is irritated. No straps until the last set.",
+          "tags": [
+            "lower back",
+            "hamstrings"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "lower-b-rdl",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Romanian deadlift",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 8,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 120,
+          "rampUpSets": false,
+          "tempo": "3 s down",
+          "cue": "Hip-width stance, stop before the pinch",
+          "notes": "Hip-width stance; stop before the pinch. Optional 2 s pause in the stretch.",
+          "tags": [
+            "hamstrings",
+            "glutes"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "lower-b-backext-curl-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 75,
+          "exercises": [
+            {
+              "id": "lower-b-back-extension",
+              "name": "45° back extension",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 75,
+              "rampUpSets": false,
+              "tempo": "2 s hold at the top",
+              "cue": "Hold a plate, 2 s squeeze at the top",
+              "notes": "Hold a plate. Lower back and glutes.",
+              "tags": [
+                "lower back",
+                "glutes"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "lower-b-leg-curl",
+              "name": "Seated leg curl",
+              "choices": [
+                "Seated leg curl",
+                "Lying leg curl"
+              ],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 75,
+              "rampUpSets": false,
+              "tempo": "3 s down",
+              "cue": "Slow lowering",
+              "notes": "",
+              "tags": [
+                "hamstrings"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "lower-b-step-up",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": true,
+          "name": "Step-up (knee-height box)",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "reps",
+            "min": 10,
+            "max": 10
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 60,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Drive through the heel",
+          "notes": "",
+          "tags": [
+            "quads",
+            "glutes"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "lower-b-seated-calf-raise",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Seated calf raise",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 12,
+            "max": 15
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 60,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Slow, full stretch",
+          "notes": "Slow; trains the soleus (the lower calf).",
+          "tags": [
+            "calves"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "lower-b-crunch-pallof-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "lower-b-cable-crunch",
+              "name": "Cable crunch",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Curl ribs to pelvis",
+              "notes": "Abs.",
+              "tags": [
+                "abs"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "lower-b-pallof-press",
+              "name": "Pallof press",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 10
+              },
+              "perSide": true,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Resist the pull, don't rotate",
+              "notes": "Anti-rotation.",
+              "tags": [
+                "abs"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "lower-b-side-plank",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "school",
+          "optional": false,
+          "name": "Side plank",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 45
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Hips high, body in a straight line",
+          "notes": "School version addition.",
+          "tags": [
+            "abs"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "lower-b-finisher-cardio",
+          "section": "main",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cardio",
+          "minutes": [
+            20,
+            30
+          ],
+          "cue": "Easy, conversational pace",
+          "choices": [
+            "Incline walk",
+            "Bike"
+          ]
+        },
+        {
+          "id": "lower-b-cooldown",
+          "section": "cooldown",
+          "type": "note",
+          "schedule": "both",
+          "optional": false,
+          "text": "Do 2-3 stretches from the daily mobility routine for the muscles you just trained."
+        }
+      ]
+    },
+    {
+      "id": "upper-b",
+      "name": "Upper B",
+      "subtitle": "Back and shoulders, chest maintenance",
+      "minutes": 85,
+      "kind": "lift",
+      "days": {
+        "holiday": "Fri",
+        "school": "Day 5"
+      },
+      "blocks": [
+        {
+          "id": "upper-b-warmup-cardio",
+          "section": "warmup",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Warm-up cardio",
+          "minutes": [
+            5,
+            5
+          ],
+          "cue": "Easy pace, just get warm",
+          "choices": [
+            "Bike",
+            "Incline walk"
+          ]
+        },
+        {
+          "id": "upper-b-external-rotation-hold",
+          "section": "warmup",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cable or band external rotation hold",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 30
+          },
+          "perSide": true,
+          "load": "band",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Elbow at side, firm steady hold at 70%",
+          "notes": "Cable or band; hold at about 70% effort.",
+          "tags": [
+            "tendon",
+            "shoulder"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "upper-b-chest-press",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Machine chest press",
+          "choices": [
+            "Machine chest press",
+            "Flat dumbbell press"
+          ],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 6,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 120,
+          "rampUpSets": true,
+          "tempo": null,
+          "cue": "Controlled, chest maintenance",
+          "notes": "Chest maintenance.",
+          "tags": [
+            "chest"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "upper-b-one-arm-db-row",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "One-arm dumbbell row",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 8,
+            "max": 12
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 90,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "No straps, pull to the hip",
+          "notes": "No straps.",
+          "tags": [
+            "back",
+            "grip"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "upper-b-neutral-grip-pulldown",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Neutral-grip lat pulldown",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 10,
+            "max": 12
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 90,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Full stretch at the top",
+          "notes": "",
+          "tags": [
+            "back"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "upper-b-lateral-abwheel-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": false,
+          "rounds": 3,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "upper-b-cable-lateral-raise",
+              "name": "Single-arm cable lateral raise",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 12,
+                "max": 20
+              },
+              "perSide": true,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Light; stop if the shoulder feels unstable",
+              "notes": "Light; stop if the left shoulder feels unstable.",
+              "tags": [
+                "shoulder"
+              ],
+              "toFailureLastSet": false,
+              "logPain": true
+            },
+            {
+              "id": "upper-b-ab-wheel",
+              "name": "Ab wheel rollout (kneeling)",
+              "choices": [],
+              "sets": 3,
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "bodyweight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Brace; stop before your lower back sags",
+              "notes": "",
+              "tags": [
+                "abs"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "upper-b-cable-external-rotation",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cable external rotation",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "reps",
+            "min": 15,
+            "max": 15
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 45,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Elbow pinned, slow and smooth",
+          "notes": "Shoulder tendon and stability.",
+          "tags": [
+            "shoulder",
+            "tendon"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "upper-b-arm-superset",
+          "section": "main",
+          "type": "superset",
+          "schedule": "both",
+          "optional": true,
+          "rounds": 2,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "upper-b-hammer-curl",
+              "name": "Hammer curl",
+              "choices": [],
+              "sets": 2,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Neutral grip, no swinging",
+              "notes": "Also trains grip.",
+              "tags": [
+                "arms",
+                "grip"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "upper-b-triceps-extension",
+              "name": "Overhead cable extension",
+              "choices": [
+                "Overhead cable extension",
+                "Skull crusher"
+              ],
+              "sets": 2,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Use skull crusher if overhead bothers shoulder",
+              "notes": "Skull crusher if overhead bothers your left shoulder.",
+              "tags": [
+                "arms"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "upper-b-grip-finisher",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Plate pinch hold",
+          "choices": [
+            "Plate pinch hold",
+            "Wrist roller"
+          ],
+          "sets": 3,
+          "target": {
+            "type": "seconds",
+            "min": 20,
+            "max": 30
+          },
+          "perSide": false,
+          "load": "weight",
+          "rest": 45,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Pinch the plate, stay tall",
+          "notes": "Wrist roller alternative: 2 up-and-down per set.",
+          "tags": [
+            "grip"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "upper-b-finisher-cardio",
+          "section": "main",
+          "type": "cardio",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cardio",
+          "minutes": [
+            20,
+            30
+          ],
+          "cue": "Easy, conversational pace",
+          "choices": [
+            "Incline walk",
+            "Bike"
+          ]
+        },
+        {
+          "id": "upper-b-cooldown",
+          "section": "cooldown",
+          "type": "note",
+          "schedule": "both",
+          "optional": false,
+          "text": "Do 2-3 stretches from the daily mobility routine for the muscles you just trained."
+        }
+      ]
+    },
+    {
+      "id": "tendon-day",
+      "name": "Tendon, mobility and cardio",
+      "subtitle": "Wednesday holiday session",
+      "minutes": 60,
+      "kind": "conditioning",
+      "days": {
+        "holiday": "Wed",
+        "school": null
+      },
+      "blocks": [
+        {
+          "id": "tendon-day-cardio",
+          "section": "main",
+          "type": "cardio",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Easy cardio",
+          "minutes": [
+            30,
+            40
+          ],
+          "cue": "Conversational pace",
+          "choices": [
+            "Incline walk",
+            "Cycling"
+          ]
+        },
+        {
+          "id": "tendon-day-spanish-squat-hold",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Spanish squat hold",
+          "choices": [],
+          "sets": 4,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 45
+          },
+          "perSide": false,
+          "load": "band",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Band behind knees, shins vertical, ~70% effort",
+          "notes": "Knee tendons. About 70% effort.",
+          "tags": [
+            "tendon",
+            "knee"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "tendon-day-single-leg-calf-hold",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Single-leg calf raise hold (mid-range)",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 45
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Hold mid-range, steady ~70% effort",
+          "notes": "Achilles. About 70% effort.",
+          "tags": [
+            "tendon",
+            "calves"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "tendon-day-wrist-extension-hold",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Wrist-extension hold",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 30
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Palm down, steady ~70% effort",
+          "notes": "Elbow tendons. About 70% effort.",
+          "tags": [
+            "tendon",
+            "forearm"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-wrist-flexion-hold",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Wrist-flexion hold",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 30
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Palm up, steady ~70% effort",
+          "notes": "Elbow tendons. About 70% effort.",
+          "tags": [
+            "tendon",
+            "forearm"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-external-rotation-hold",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "External rotation hold against a wall",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 30
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Press the back of the hand into the wall",
+          "notes": "Shoulder. About 70% effort.",
+          "tags": [
+            "tendon",
+            "shoulder"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "tendon-day-pogo-hops",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Low pogo hops",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 20,
+            "max": 20
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 45,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Small, quick ankle bounces",
+          "notes": "Skip if Achilles is sore. Builds springier calves and Achilles.",
+          "tags": [
+            "tendon",
+            "calves"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-cat-cow",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Cat-cow",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Slow, move through the whole spine",
+          "notes": "10 slow reps. Target: Spine. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-open-book",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Open book (lying on your side)",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Rotate through the upper back, follow your hand",
+          "notes": "8 / side. Target: Upper back. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-90-90-hip-switches",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "90/90 hip switches",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Only as far as the left hip stays pinch-free",
+          "notes": "8 / side. Left hip: only as far as it stays pinch-free. Target: Hip rotation. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-hip-flexor-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Half-kneeling hip flexor stretch",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Squeeze rear glute; keep the left side gentle",
+          "notes": "Squeeze the glute of the back leg. Keep the left side gentle, since leaning back can pinch it. Target: Hip flexors. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-hamstring-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Seated hamstring stretch",
+          "choices": [
+            "Seated hamstring stretch",
+            "Standing hamstring stretch"
+          ],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Back flat, hinge from the hips",
+          "notes": "Seated or standing, back flat. Hinge from the hips; don't round your back. Target: Hamstrings. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-ankle-rocks",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Knee-to-wall ankle rocks",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Knee over toes, heel stays down",
+          "notes": "10 / side. Target: Ankles. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-wall-calf-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Wall calf stretch",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Straight knee, then bent knee",
+          "notes": "Straight knee first, then bent knee; 45 s each position. Target: Calves and Achilles. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-childs-pose",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Child's pose with arms forward",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Walk hands to each side",
+          "notes": "Walk your hands to each side. Target: Lats and lower back. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-doorway-chest-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Doorway chest stretch",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Left side light, shoulder height only",
+          "notes": "Right side normal; left side light, at shoulder height only. Target: Chest. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "tendon-day-dead-hang-or-wrist-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Dead hang",
+          "choices": [
+            "Dead hang",
+            "Wrist flexor and extensor stretches"
+          ],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 90,
+            "max": 90
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Relax into it, breathe slowly",
+          "notes": "Or wrist flexor and extensor stretches (if no bar at home). Target: Shoulders and forearms. Long hold (90 s) on the tendon day.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        }
+      ]
+    },
+    {
+      "id": "weak-point",
+      "name": "Weak-point day",
+      "subtitle": "Glutes, calves, abs and grip",
+      "minutes": 45,
+      "kind": "lift",
+      "days": {
+        "holiday": "Sat",
+        "school": null
+      },
+      "blocks": [
+        {
+          "id": "weak-point-warmup-cardio",
+          "section": "warmup",
+          "type": "cardio",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Warm-up cardio",
+          "minutes": [
+            5,
+            5
+          ],
+          "cue": "Easy pace, just get warm",
+          "choices": [
+            "Bike",
+            "Incline walk"
+          ]
+        },
+        {
+          "id": "weak-point-spanish-squat-hold",
+          "section": "warmup",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Spanish squat hold",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 45
+          },
+          "perSide": false,
+          "load": "band",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Band behind knees, shins vertical, firm 70% effort",
+          "notes": "Sit back with your shins vertical; hold at about 70% effort.",
+          "tags": [
+            "tendon",
+            "knee"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "weak-point-calf-raise-hold",
+          "section": "warmup",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Calf raise hold (mid-range)",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 45
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 30,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Hold mid-range, steady 70% effort",
+          "notes": "Hold at mid-range at about 70% effort.",
+          "tags": [
+            "tendon",
+            "calves"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "weak-point-single-leg-hip-thrust",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Single-leg hip thrust",
+          "choices": [
+            "Single-leg hip thrust",
+            "B-stance hip thrust"
+          ],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 10,
+            "max": 12
+          },
+          "perSide": true,
+          "load": "weight",
+          "rest": 150,
+          "rampUpSets": true,
+          "tempo": null,
+          "cue": "Drive through the heel, squeeze at the top",
+          "notes": "Glutes.",
+          "tags": [
+            "glutes"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "weak-point-single-leg-calf-raise",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Single-leg calf raise on a step",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 10,
+            "max": 15
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 75,
+          "rampUpSets": false,
+          "tempo": "3 s down",
+          "cue": "Full range, slow lowering",
+          "notes": "Full range. Tendon focus.",
+          "tags": [
+            "tendon",
+            "calves"
+          ],
+          "toFailureLastSet": false,
+          "logPain": true
+        },
+        {
+          "id": "weak-point-tibialis-raise",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Tibialis raise",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "reps",
+            "min": 15,
+            "max": 20
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 75,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Back to the wall, lift your toes",
+          "notes": "Back against a wall, lift your toes. Balances your calves and helps ankle health.",
+          "tags": [
+            "ankles"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "weak-point-back-extension",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Back extension (round, then straighten)",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 12,
+            "max": 15
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 75,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Round down, then straighten up",
+          "notes": "Light. Trains the lower-back muscles directly.",
+          "tags": [
+            "lower back"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "weak-point-hanging-leg-raise",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Hanging leg raise",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "reps",
+            "min": 8,
+            "max": 12
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 75,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Curl your pelvis up",
+          "notes": "",
+          "tags": [
+            "abs",
+            "grip"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "weak-point-side-plank",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Side plank",
+          "choices": [],
+          "sets": 3,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 45
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 45,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Hips high, body in a straight line",
+          "notes": "",
+          "tags": [
+            "abs"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "weak-point-grip-circuit",
+          "section": "main",
+          "type": "circuit",
+          "schedule": "holiday",
+          "optional": false,
+          "rounds": 2,
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "weak-point-farmers-carry",
+              "name": "Farmer's carry",
+              "choices": [],
+              "sets": 1,
+              "target": {
+                "type": "meters",
+                "min": 40,
+                "max": 40
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Heavy, walk tall",
+              "notes": "",
+              "tags": [
+                "grip"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "weak-point-wrist-roller",
+              "name": "Wrist roller",
+              "choices": [],
+              "sets": 1,
+              "target": {
+                "type": "updown",
+                "min": 1,
+                "max": 1
+              },
+              "perSide": false,
+              "load": "weight",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Up and down, slow and controlled",
+              "notes": "One trip up and down.",
+              "tags": [
+                "grip"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            },
+            {
+              "id": "weak-point-finger-extensions",
+              "name": "Finger extensions with a rubber band",
+              "choices": [],
+              "sets": 1,
+              "target": {
+                "type": "reps",
+                "min": 25,
+                "max": 25
+              },
+              "perSide": false,
+              "load": "band",
+              "rest": 60,
+              "rampUpSets": false,
+              "tempo": null,
+              "cue": "Open against the band, controlled",
+              "notes": "Grip and elbow balance.",
+              "tags": [
+                "grip"
+              ],
+              "toFailureLastSet": false,
+              "logPain": false
+            }
+          ]
+        },
+        {
+          "id": "weak-point-cardio",
+          "section": "main",
+          "type": "cardio",
+          "schedule": "holiday",
+          "optional": false,
+          "name": "Easy cardio",
+          "minutes": [
+            30,
+            40
+          ],
+          "cue": "Easy, conversational pace",
+          "choices": [
+            "Incline walk",
+            "Bike"
+          ]
+        },
+        {
+          "id": "weak-point-cooldown",
+          "section": "cooldown",
+          "type": "note",
+          "schedule": "holiday",
+          "optional": false,
+          "text": "Do 2-3 stretches from the daily mobility routine for the muscles you just trained."
+        }
+      ]
+    },
+    {
+      "id": "mobility",
+      "name": "Daily mobility",
+      "subtitle": "10-12 minutes at home",
+      "minutes": 11,
+      "kind": "mobility",
+      "days": {
+        "holiday": "Daily",
+        "school": "Daily"
+      },
+      "blocks": [
+        {
+          "id": "mobility-cat-cow",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Cat-cow",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "reps",
+            "min": 10,
+            "max": 10
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Slow, move through the whole spine",
+          "notes": "10 slow reps. Target: Spine.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-open-book",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Open book (lying on your side)",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "reps",
+            "min": 8,
+            "max": 8
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Rotate through the upper back, follow your hand",
+          "notes": "8 / side. Target: Upper back.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-90-90-hip-switches",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "90/90 hip switches",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "reps",
+            "min": 8,
+            "max": 8
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Only as far as the left hip stays pinch-free",
+          "notes": "8 / side. Left hip: only as far as it stays pinch-free. Target: Hip rotation.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-hip-flexor-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Half-kneeling hip flexor stretch",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 60
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Squeeze rear glute; keep the left side gentle",
+          "notes": "Squeeze the glute of the back leg. Keep the left side gentle, since leaning back can pinch it. Target: Hip flexors.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-hamstring-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Seated hamstring stretch",
+          "choices": [
+            "Seated hamstring stretch",
+            "Standing hamstring stretch"
+          ],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 60
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Back flat, hinge from the hips",
+          "notes": "Seated or standing, back flat. Hinge from the hips; don't round your back. Target: Hamstrings.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-ankle-rocks",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Knee-to-wall ankle rocks",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "reps",
+            "min": 10,
+            "max": 10
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Knee over toes, heel stays down",
+          "notes": "10 / side. Target: Ankles.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-wall-calf-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Wall calf stretch",
+          "choices": [],
+          "sets": 2,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 45
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Straight knee, then bent knee",
+          "notes": "Straight knee first, then bent knee; 45 s each position. Target: Calves and Achilles.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-childs-pose",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Child's pose with arms forward",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 60
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Walk hands to each side",
+          "notes": "Walk your hands to each side. Target: Lats and lower back.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-doorway-chest-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Doorway chest stretch",
+          "choices": [],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 45,
+            "max": 60
+          },
+          "perSide": true,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Left side light, shoulder height only",
+          "notes": "Right side normal; left side light, at shoulder height only. Target: Chest.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        },
+        {
+          "id": "mobility-dead-hang-or-wrist-stretch",
+          "section": "main",
+          "type": "exercise",
+          "schedule": "both",
+          "optional": false,
+          "name": "Dead hang",
+          "choices": [
+            "Dead hang",
+            "Wrist flexor and extensor stretches"
+          ],
+          "sets": 1,
+          "target": {
+            "type": "seconds",
+            "min": 30,
+            "max": 60
+          },
+          "perSide": false,
+          "load": "bodyweight",
+          "rest": 5,
+          "rampUpSets": false,
+          "tempo": null,
+          "cue": "Relax into it, breathe slowly",
+          "notes": "Or wrist flexor and extensor stretches (if no bar at home). Target: Shoulders and forearms.",
+          "tags": [
+            "mobility"
+          ],
+          "toFailureLastSet": false,
+          "logPain": false
+        }
+      ]
+    }
+  ]
+}

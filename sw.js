@@ -1,5 +1,5 @@
-/* Workout Player service worker. Template: e27800de99 is replaced by scripts/build_offline.py. */
-const VERSION = 'e27800de99';
+/* Workout Player service worker. Template: b786358b28 is replaced by scripts/build_offline.py. */
+const VERSION = 'b786358b28';
 const CACHE = 'workout-player-' + VERSION;
 const FONT_CACHE = 'workout-player-fonts-v1'; // kept across app versions on purpose
 const KEEP = new Set([CACHE, FONT_CACHE]);
@@ -10,6 +10,7 @@ const NETWORK_TIMEOUT_MS = 3000;
 const PRECACHE = [
   './',
   './index.html',
+  './nutrition.html',
   './plan.json',
   './manifest.webmanifest',
   './icon-192.png',
@@ -51,7 +52,9 @@ self.addEventListener('fetch', (event) => {
     const isNavigation = request.mode === 'navigate';
     const isIndex = isNavigation || path === BASE_PATH || path === BASE_PATH + 'index.html';
     const isPlan = path === BASE_PATH + 'plan.json';
-    if (isIndex) {
+    if (path === BASE_PATH + 'nutrition.html') {
+      event.respondWith(networkFirst(request, BASE + 'nutrition.html'));
+    } else if (isIndex) {
       event.respondWith(networkFirst(request, BASE + 'index.html'));
     } else if (isPlan) {
       event.respondWith(networkFirst(request, BASE + 'plan.json'));

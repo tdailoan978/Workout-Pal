@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf8f2">
+<title>Nutrition & body · Workout Pal</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{background:#f2eee6;color:#332b24;margin:auto;max-width:580px;font:15px/1.45 system-ui}
+main{background:#fbf8f2;min-height:100vh;padding:22px clamp(14px,5vw,26px) 60px;overflow-wrap:anywhere}
+h1,h2,h3,.num{font:normal 34px/1.15 Georgia,serif;margin:0;letter-spacing:-.6px}
+h2{font-size:23px}h3{font-size:19px}
+button,a,input,select{font:inherit;color:inherit;cursor:pointer}
+button,a{border:0;background:none;color:#95462e;font-weight:600;padding:8px 0;text-decoration:none;font-size:14px}
+button:disabled{opacity:.4;cursor:default}
+header,.row,nav,.food,.days{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header a,.label{letter-spacing:1.35px;font:650 11px system-ui;text-transform:uppercase;color:#90452f}
+nav{margin:16px 0 22px;border-bottom:1px solid #ded5c9}
+nav button{color:#70665b;padding:10px 2px;border-bottom:3px solid transparent}
+nav .on{border-color:#a45338;color:#873c26}
+p,small,.meta{font:13px/1.5 system-ui;color:#6e6055}
+small{display:block}
+.card{background:#f1e9de;padding:17px;border-radius:18px;margin:14px 0 20px}
+.track{background:#dfd3c6;border-radius:8px;height:6px;overflow:hidden;margin:14px 0}
+.track i{display:block;height:100%;background:#b65e43}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.macros div+div{border-left:1px solid #d9cdbf;padding-left:7px}
+.macros b{font:18px Georgia}
+.macros small{font-size:11px}
+.food{width:100%;border-top:1px solid #e4dbd1;text-align:left;padding:12px 0;color:inherit;font:16px Georgia}
+.food span:first-child{flex:1}
+.food small{font-size:12px;margin-top:3px}
+section{margin-top:20px}
+.strip{display:flex;overflow-x:auto;gap:10px;padding:6px 0;scroll-snap-type:x proximity}
+.strip button{flex:0 0 144px;scroll-snap-align:start;background:#fffdf7;border:1px solid #e7dfd3;border-radius:15px;text-align:left;display:flex;flex-direction:column;padding:10px;color:#332b24}
+.strip svg{width:100%;height:66px;background:#f7f0d9;border-radius:10px;margin-bottom:8px}
+.strip small{font-size:12px;margin:auto 0 8px}
+.strip b,.primary{background:#305741;color:white;border-radius:12px;text-align:center;width:100%;padding:12px}
+.strip b{padding:7px}
+.days{gap:4px;margin:16px 0}
+.days button{flex:1;text-align:center;font-size:12px;color:#6b5547;border-radius:11px}
+.days .on{background:#92432e;color:white}
+.days i{display:block;width:14px;height:95px;background:#dbccb990;border-radius:9px;margin:8px auto;position:relative;overflow:hidden}
+.days b{position:absolute;bottom:0;left:0;width:100%;background:#61806a;border-radius:10px}
+.days .on b{background:white}
+input,select{display:block;border:1px solid #d9d0c3;border-radius:10px;padding:10px;width:100%;background:#fff;font-size:16px;margin:4px 0 10px}
+input[type=date]{width:155px;margin:0;font-size:14px}
+label{font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+dialog{border:none;border-radius:20px;width:min(94%,420px);max-height:90dvh;background:#fbf8f2;color:inherit;padding:20px}
+dialog::backdrop{background:#30281c80}
+dialog h2{margin:6px 0 20px}
+dialog button{width:100%;padding:12px;margin:3px 0;background:#eee5d8;border-radius:12px}
+dialog .close{width:36px;float:right;padding:5px}
+.recipe{text-align:left;padding:12px}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#332b24;color:white;border-radius:16px;padding:12px;width:max-content;max-width:90%;pointer-events:none}
+details{margin:18px 0}summary{cursor:pointer;color:#95462e;font-weight:600}
+.scans{margin:-4px 0 12px}.scans button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d6c5b4;border-radius:13px;padding:13px 2px;background:#fffaf2}
+.scans svg{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+</style>
+<main id="screen"></main><dialog id="modal"></dialog><div id="notice" role="status" hidden></div>
+<script>
+window.capturePhoto=function(kind,onAnalyze,options){
+ const label=kind==='label'
+ show(label?'Scan nutrition label':'Add meal photo',`
+ <div id="capture">
+ <p>${label?'Keep the serving size, energy and nutrient columns in focus.':'Include the whole meal. Mention any hidden oils, sauces or known quantities below.'}</p>
+ <fieldset style="border:0;padding:0;margin:0">
+ <div class="grid"><button type="button" data-camera>Take photo</button><button type="button" data-gallery>Photo library</button></div>
+ <input style="display:none" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-file>
+ <input style="display:none" type="file" accept="image/jpeg,image/png,image/webp" data-file>
+ <img hidden alt="Photo to upload" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px">
+ <label>Optional note<input data-note maxlength="500" placeholder="${label?'e.g. I ate 75 g':'e.g. 1 cup rice, chicken in sesame oil'}"></label>
+ <details ${options.endpoint&&options.token?'':'open'}><summary>Scan server settings</summary>
+ <small>Only use your trusted server. Never enter an OpenAI API key. The access code stays in this tab for the session.</small>
+ <label>Server URL<input data-endpoint type="url" placeholder="https://your-server/analyze" value="${esc(options.endpoint)}"></label>
+ <label>Workout Pal access code<input data-token type="password" autocomplete="off" value="${esc(options.token)}"></label></details>
+ <label style="display:flex;gap:10px;margin:14px 0"><input type="checkbox" data-consent style="width:auto;margin:0">Send this photo and note to the selected server and OpenAI for analysis.</label>
+ </fieldset>
+ <small>Review the estimate before saving. No photo is saved in your diary.</small>
+ <p role="alert" style="color:#96391e"></p>
+ <button class="primary" data-analyze>Analyze image</button>
+ <button data-close>Cancel</button></div>`)
+ const root=modal.querySelector('#capture'),q=s=>root.querySelector(s)
+ const files=root.querySelectorAll('[data-file]'),preview=q('img'),submit=q('[data-analyze]')
+ const alert=q('[role=alert]'),controls=q('fieldset')
+ const controller=new AbortController(),signal=controller.signal
+ let serial=0
+ const live=()=>modal.open&&root.isConnected&&!signal.aborted
+ const refresh=()=>{
+   submit.disabled=controls.disabled||preview.hidden||!navigator.onLine
+   submit.textContent=controls.disabled?'Analyzing…':navigator.onLine?'Analyze image':'Offline · manual logging available'
+ }
+ window.addEventListener('online',refresh,{signal})
+ window.addEventListener('offline',refresh,{signal})
+ modal.addEventListener('close',()=>{controller.abort();modal.replaceChildren()},{once:true})
+ q('[data-camera]').onclick=()=>files[0].click()
+ q('[data-gallery]').onclick=()=>files[1].click()
+ for(const input of files)input.onchange=async()=>{
+   const file=input.files[0]
+   if(!file)return
+   input.value=''
+   const id=++serial
+   preview.hidden=true;preview.removeAttribute('src')
+   q('[data-consent]').checked=false;alert.textContent='Preparing preview…';refresh()
+   if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>20000000){
+     alert.textContent='Choose a JPEG, PNG or WebP up to 20 MB.';return
+   }
+   const url=URL.createObjectURL(file)
+   try{
+     const img=new Image()
+     img.src=url;await img.decode()
+     if(!live()||id!==serial)return
+     const scale=Math.min(1,1600/Math.max(img.width,img.height)),canvas=document.createElement('canvas')
+     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+     const ctx=canvas.getContext('2d')
+     ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height)
+     ctx.drawImage(img,0,0,canvas.width,canvas.height)
+     const jpeg=canvas.toDataURL('image/jpeg',.84)
+     if(!jpeg.startsWith('data:image/jpeg;')||jpeg.length>4000000)throw Error()
+     preview.src=jpeg;preview.hidden=false;alert.textContent=''
+   }catch{if(live()&&id===serial)alert.textContent='Could not prepare this photo. Try a smaller JPEG.'}
+   finally{URL.revokeObjectURL(url);refresh()}
+ }
+ submit.onclick=async()=>{
+   if(!q('[data-consent]').checked){alert.textContent='Confirm photo sharing to continue.';return}
+   const endpoint=q('[data-endpoint]'),token=q('[data-token]')
+   if(!endpoint.value||!endpoint.validity.valid||!token.value){
+     q('details').open=true;alert.textContent='Set a valid scan server address and access code.';return
+   }
+   controls.disabled=true;alert.textContent='';refresh()
+   try{
+     const result=await onAnalyze({image:preview.src,note:q('[data-note]').value,endpoint:endpoint.value,token:token.value,signal})
+     if(!live())return
+     options.onResult(result,()=>{
+       show(label?'Scan nutrition label':'Add meal photo','')
+       modal.append(root);q('[data-consent]').checked=false;refresh()
+     })
+   }catch(e){if(live())alert.textContent=e.message||'Unable to analyze this image.'}
+   finally{controls.disabled=false;refresh()}
+ }
+ refresh()
+}
+
+</script>
+<script>
+window.reviewPhoto=function(result,meal,onSave,onBack){
+ const rows=result.items.map(x=>({...x}))
+ const nutrients=['kcal','p','c','f','fiber']
+ const scaled=(x,k)=>x[k]==null?null:Number((x[k]*x.servings).toFixed(k==='kcal'?0:1))
+ function renderReview(){
+   const cards=rows.map((x,i)=>`<article class="card" data-i="${i}">
+   <div class="row"><h3>Food ${i+1}</h3><button type="button" style="width:auto" data-drop="${i}">Remove</button></div>
+   <label>Name<input data-key="name" value="${esc(x.name)}" required maxlength="65"></label>
+   <div class="grid"><label>Base portion<input data-key="portion" value="${esc(x.portion)}" required maxlength="120"></label>
+   <label>Servings eaten<input data-key="servings" type="number" min=".001" max="100" step="any" value="${esc(x.servings)}" required></label></div>
+   <small>Nutrition per base portion</small>
+   <div class="grid">${nutrients.map(k=>`<label>${fields[k]}<input data-key="${k}" type="number" min="0" max="9999" step="any" value="${esc(x[k]??'')}" placeholder="Unknown" ${k==='kcal'?'required':''}></label>`).join('')}</div>
+   <small class="consumed"></small></article>`).join('')
+   show(result.kind==='label'?'Review label scan':'Review meal estimate',`<form id="photo-review">
+   <p>${esc(result.notes)}</p>
+   <small>Check the portion and values. Change servings to scale the total. For 75 g of a 100 g portion, enter 0.75. Missing nutrients are excluded from totals.</small>
+   <label>Meal<select id="pr-meal">${meals.map(m=>`<option ${m===meal?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+   ${cards}<button type="button" id="pr-add">＋ Add food</button>
+   <p id="pr-error" role="alert"></p><button id="pr-save" class="primary">Save to diary</button>
+   <button type="button" id="pr-back">Back to photo</button></form>`)
+   const form=modal.querySelector('form')
+   const update=()=>{
+     form.querySelectorAll('[data-i]').forEach(card=>{
+       const x=rows[card.dataset.i]
+       card.querySelector('.consumed').textContent='Eaten · '+nutrients.map(k=>fields[k].split(' ')[0]+' '+(scaled(x,k)??'–')).join(' · ')
+     })
+     form.querySelector('#pr-save').textContent='Save to diary · '+rows.reduce((n,x)=>n+(scaled(x,'kcal')||0),0)+' kcal'
+     form.querySelector('#pr-save').disabled=!rows.length
+   }
+   form.oninput=e=>{
+     const input=e.target,k=input.dataset.key
+     if(!k)return
+     rows[input.closest('article').dataset.i][k]=input.type==='number'?(input.value===''?null:Number(input.value)):input.value
+     update()
+   }
+   form.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.drop,1);renderReview()})
+   form.querySelector('#pr-meal').onchange=e=>meal=e.target.value
+   form.querySelector('#pr-add').onclick=()=>{rows.push({name:'',portion:'100 g',servings:1});renderReview();modal.querySelector('article:last-of-type input').focus()}
+   form.querySelector('#pr-back').onclick=onBack
+   form.onsubmit=e=>{
+     e.preventDefault()
+     if(!rows.length||rows.some(x=>!x.name.trim()||!x.portion.trim()||x.kcal==null||!x.servings||nutrients.some(k=>scaled(x,k)>9999))){
+       form.querySelector('#pr-error').textContent='Check food names, portions, calories and serving amounts.';return
+     }
+     onSave(rows.map(x=>({name:x.name.trim(),meal,portion:x.portion.trim(),servings:x.servings,
+       ...Object.fromEntries(nutrients.map(k=>[k,scaled(x,k)]))})))
+   }
+   update()
+ }
+ renderReview()
+}
+
+</script>
+<script>
+// The public app only knows the personal scan server. No OpenAI credentials here.
+function scanButtons(){
+  return `<div class="grid scans"><button data-scan="meal"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v15H3Z"/><circle cx="12" cy="13" r="4"/></svg>Meal photo</button>
+  <button data-scan="label"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M7 8h10M7 12h10M7 16h6"/></svg>Scan label</button></div>`
+}
+function startScan(kind){
+  const chosenDay=day
+  let endpoint=localStorage.getItem('wp.scan.url')||''
+  let token=sessionStorage.getItem('wp.scan.code')||''
+  async function analyze(input){
+    if(!navigator.onLine)throw Error('Offline. You can still log food manually.')
+    const url=new URL(input.endpoint.trim())
+    const local=['localhost','127.0.0.1'].includes(url.hostname)
+    if((url.protocol!=='https:'&&!(local&&url.protocol==='http:'))||url.username||url.password||url.search||url.hash)
+      throw Error('Use your HTTPS scan server URL without credentials or query parameters.')
+    if(url.pathname==='/')url.pathname='/analyze'
+    if(url.pathname!=='/analyze')throw Error('Enter the server address ending in /analyze.')
+    const code=input.token.trim()
+    if(!/^[A-Za-z0-9_-]{32,128}$/.test(code)||code.startsWith('sk-'))
+      throw Error('Use the separate Workout Pal access code. Never enter an OpenAI key.')
+    if(endpoint&&url.href!==endpoint&&code===token)
+      throw Error('Clear the previous connection before changing servers.')
+    let response
+    try{
+      response=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
+        signal:AbortSignal.any([input.signal,AbortSignal.timeout(55000)]),
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+code},
+        body:JSON.stringify({kind,image:input.image,note:input.note||''})})
+    }catch{throw Error('Scan server unreachable. Check your connection and server address.')}
+    if(!response.ok)throw Error(({401:'Check the scan access code.',413:'Photo too large. Try a smaller image.',429:'Scan limit reached. Try later.'})[response.status]||'Analysis failed. Check the server or try a clearer photo.')
+    const result=await response.json()
+    const valid=x=>x&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=65&&
+      typeof x.portion==='string'&&x.portion.trim()&&x.portion.length<=120&&
+      Number.isFinite(x.servings)&&x.servings>0&&x.servings<=100&&
+      keys.every(k=>(k!=='kcal'&&x[k]===null)||(Number.isFinite(x[k])&&x[k]>=0&&x[k]<=9999))
+    if(!result||result.kind!==kind||!Array.isArray(result.items)||result.items.length>(kind==='label'?1:12)||typeof result.notes!=='string'||!result.items.every(valid))
+      throw Error('Unexpected scan response. Check the server address.')
+    endpoint=url.href;token=code
+    localStorage.setItem('wp.scan.url',endpoint)
+    sessionStorage.setItem('wp.scan.code',token)
+    if(!result.items.length)throw Error(result.notes||'No food identified. Try a clearer photo.')
+    return result
+  }
+  capturePhoto(kind,analyze,{endpoint,token,onResult(result,back){
+    const hour=new Date().getHours()
+    const meal=hour<11?'Breakfast':hour<15?'Lunch':hour<17?'Snacks':'Dinner'
+    reviewPhoto(result,meal,entries=>{
+      if(day!==chosenDay){modal.close();return toast('Date changed. Reopen the scan on the correct day.')}
+      if(!entries.length)return
+      for(const entry of entries)items().push({...entry,id:uid(),source:kind})
+      delete db.done[day]
+      save('Logged '+entries.length+' item'+(entries.length===1?'':'s')+' · '+fmt(day))
+    },back)
+  }})
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(b?.dataset.scan)startScan(b.dataset.scan)
+  if(b?.hasAttribute('data-disconnect')){
+    localStorage.removeItem('wp.scan.url')
+    sessionStorage.removeItem('wp.scan.code')
+    toast('Scan connection cleared')
+  }
+})
+
+</script>
+<script>
+const $=q=>document.querySelector(q),modal=$('#modal'),screenEl=$('#screen'),meals=['Breakfast','Lunch','Dinner','Snacks'],fields={kcal:'Calories (kcal)',p:'Protein (g)',c:'Carbs (g)',f:'Fat (g)',fiber:'Fiber (g)'},keys=Object.keys(fields)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const recipes=[['Overnight oats',0,420,29,57,9,12],['Red chile chicken bowl',1,675,56,78,15,15],['Soy-ginger chicken',2,505,47,50,13,5],['Eggs & fruit',3,245,13,24,11,4],['Chili & rice',1,580,43,75,12,14],['Cumin-lime chicken',2,505,52,50,11,5]].map(([name,m,kcal,p,c,f,fiber],i)=>({id:'r'+i,name,meal:meals[m],kcal,p,c,f,fiber}))
+const storage='wp.health.v1', uid=()=>Math.random().toString(36).slice(2)
+const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+const today=()=>key(new Date()), parse=d=>new Date(d+'T12:00:00')
+function offset(d,n){const x=parse(d);x.setDate(x.getDate()+n);return key(x)}
+const fmt=d=>parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+const average=a=>a.length?a.reduce((n,x)=>n+x,0)/a.length:null
+const range=(start,n)=>Array.from({length:n},(_,i)=>offset(start,i))
+let day=today(),timer,span=28
+let db={days:{},done:{},body:{},custom:[],goal:{kcal:2100,p:140,c:250,f:60,fiber:30},changes:[]}
+let stored=localStorage.getItem(storage)
+if(stored)db=JSON.parse(stored)
+const items=()=>db.days[day]??=[],all=()=>[...recipes,...db.custom]
+function total(d,k='kcal'){return Math.round((db.days[d]||[]).reduce((sum,x)=>sum+x[k],0)*10)/10}
+const target=d=>db.changes.filter(x=>x.date<=d).at(-1)?.to??2100
+function toast(msg){clearTimeout(timer);$('#notice').textContent=msg;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,3200)}
+function save(msg){
+ modal.close()
+ try{
+  if(stored!==localStorage.getItem(storage)){location.reload();return}
+  const data=JSON.stringify(db)
+  localStorage.setItem(storage,data);stored=data
+ }catch{alert('Unable to save. Export a copy before closing.')}
+ render();toast(msg)
+}
+function recordTarget(to,reason){
+ if(to!==db.goal.kcal)db.changes.push({date:today(),from:db.goal.kcal,to,reason})
+ db.goal.kcal=to
+}
+function review(){
+ // Use three full weeks ending yesterday. Compare week one and week three.
+ const dates=range(offset(today(),-21),21)
+ const complete=dates.filter(d=>db.done[d]&&total(d)>0)
+ const weights=ds=>ds.map(d=>db.body[d]?.weight).filter(Boolean)
+ const weeks=[0,7,14].map(i=>weights(dates.slice(i,i+7)))
+ const status=complete.length+' of 21 days complete · '+weeks.map(a=>a.length).join(' / ')+' weigh-ins by week'
+ const hold=message=>({status,message})
+ if(db.changes.at(-1)?.date>dates[0])return hold('Allow three full weeks at your new target before another adjustment.')
+ if(complete.length<21||weeks.some(a=>a.length<4))return hold('Complete each food log and record weight on at least four mornings per week for three weeks.')
+ const intake=average(complete.map(d=>total(d))),current=db.goal.kcal
+ const [first,middle,last]=weeks.map(average),loss=(first-last)/2
+ const detail= Math.round(intake)+' kcal/day logged · '+first.toFixed(2)+' → '+last.toFixed(2)+' kg · '+Math.abs(loss).toFixed(2)+' kg/week '+(loss>=0?'lost':'gained')+'. '
+ const result=(msg,to)=>({status,message:detail+msg,to})
+ if(last<=67)return result('You reached the weight goal. Review maintenance before continuing.')
+ if(Math.abs(intake-current)>150)return result('Your average differs from the target by over 150 kcal. Check portions and logging before adjusting.')
+ if(loss>0.4&&middle<first&&last<middle)return result('Weight is falling faster than planned. Consider adding 100 kcal.',current+100)
+ if(loss>=0.2)return result('Keep your current intake and monitor recovery.')
+ const waist=ds=>average(ds.map(d=>db.body[d]?.waist).filter(Boolean))
+ const a=waist(dates.slice(0,7)),b=waist(dates.slice(14))
+ if(last<=70)return result('Reassess waist, strength and body composition at the 70 kg checkpoint before cutting further.')
+ if(a===null||b===null)return result('Log waist in the first and last weeks to check for changes before reducing calories.')
+ if(b<a||first-middle>=0.2||middle-last>=0.2)return result('Waist or weight is still trending down. Hold the target.')
+ if(current<=2000)return result('Review activity and recovery before considering a further reduction.')
+ return result('Weight and waist have stalled. Consider 100 kcal less only if strength and recovery are steady.',current-100)
+}
+function adaptive(){
+ const r=review()
+ return `<section class="card"><div class="label">Adaptive review · today</div>
+ <h3 style="margin-top:8px">${r.to?'Suggested '+r.to+' kcal':'Current target · '+db.goal.kcal+' kcal'}</h3>
+ <p>${r.message}</p><small>${r.status}</small>
+ ${r.to?`<button data-review class="primary" style="margin-top:12px">Review change</button>`:''}
+ <details><summary>How it works</summary><p>We compare seven-day weight averages two weeks apart, aiming for 0.2–0.4 kg lost per week. Only the last 21 days through yesterday count. Waist helps check stalls. Below the 70 kg checkpoint we pause suggestions to cut. Changes need approval and start a new three-week window. Macro goals stay manual.</p>
+ ${db.changes.slice().reverse().map(x=>`<small>${x.date} · ${x.from} → ${x.to} kcal · ${x.reason}</small>`).join('')}</details></section>`
+}
+function calendar(){
+ return `<div class="row"><button data-shift="-1" aria-label="Previous date">‹ Prev</button><input aria-label="Log date" type="date" value="${day}" max="${today()}" id="date"><button data-shift="1" ${day>=today()?'disabled':''}>Next ›</button></div>`
+}
+function summary(){
+ const left=target(day)-total(day)
+ return `<div class="card"><div class="row"><div><div class="label">Calories ${left<0?'over':'remaining'}</div><div class="num">${Math.abs(left).toLocaleString()} <small style="display:inline">kcal</small></div></div><small>${total(day)} eaten<br>of ${target(day)} kcal</small></div>
+ <div class="track"><i style="width:${Math.min(100,total(day)/target(day)*100)}%"></i></div>
+ <div class="macros">${['p','c','f','fiber'].map(k=>`<div><b>${total(day,k)}g</b><small>${fields[k].split(' ')[0]}<br>of ${db.goal[k]} g</small></div>`).join('')}</div>
+ ${items().some(x=>keys.some(k=>x[k]===null))?'<small>Some nutrients are unknown. Totals include known values only.</small>':''}</div>`
+}
+function pantry(){
+ return `<div class="row"><h2>Quick add</h2><button data-saved>Saved meals ↗</button></div>
+ <div class="strip">${[...db.custom.slice().reverse(),...recipes].map((r,i)=>`<button data-quick="${r.id}"><svg viewBox="0 0 120 82" role="img" aria-label="${esc(r.name)}"><ellipse cx="60" cy="57" rx="40" ry="17" fill="#d9cba8"/><path d="M20 48 Q60 78 100 48 L94 60 Q60 83 26 60Z" fill="#fffdf4"/><ellipse cx="60" cy="47" rx="40" ry="16" fill="${['#e7c574','#e6d49a','#c98a50','#efdb9d'][i%4]}"/><circle cx="48" cy="45" r="7" fill="${i===2?'#f7eee0':'#88a668'}"/><circle cx="68" cy="42" r="6" fill="${i===1?'#b95e42':'#f7f1df'}"/><circle cx="78" cy="50" r="5" fill="${i===3?'#e9a63e':'#d87a58'}"/><path d="M34 42q7-8 13 0m16 1q6-7 12 0" fill="none" stroke="#55734a" stroke-width="3" stroke-linecap="round"/></svg>${esc(r.name)}<small>${r.kcal} kcal · ${r.p} g protein</small><b>＋ ${r.meal}</b></button>`).join('')}</div>`
+}
+function log(){
+ return meals.map(m=>{
+ const list=items().filter(x=>x.meal===m)
+ return `<section><div class="row"><h2>${m}</h2><small>${list.reduce((n,x)=>n+x.kcal,0)} kcal</small></div>
+ ${list.map(x=>`<button class="food" data-edit="${x.id}"><span>${esc(x.name)}${x.source?`<small>${x.source==="label"?"Label":"Photo estimate"} · ${x.servings} × ${esc(x.portion)}</small>`:""}<small>${x.p??"–"} g protein · ${x.c??"–"} g carbs · ${x.f??"–"} g fat</small></span><small>${x.kcal} kcal ›</small></button>`).join('')}
+ <button data-add="${m}">＋ Add to ${m.toLowerCase()}</button></section>`
+ }).join('')+`<section><button class="primary" data-complete ${items().length?'':'disabled'}>${db.done[day]?'✓ Complete · reopen food log':'Mark food log complete'}</button><p>Include drinks, cooking oil and snacks. Editing food reopens the day. Blank nutrients count as zero.</p></section>`
+}
+function week(){
+ const start=offset(day,-((parse(day).getDay()+6)%7)),days=range(start,7)
+ const logged=days.filter(d=>total(d)>0)
+ const top=Math.max(...days.map(d=>Math.max(total(d),target(d))))
+ return `<div class="row"><button data-shift="-7">←</button><h3>${fmt(start)} – ${fmt(days[6])}</h3><button data-shift="7" ${days[6]>=today()?'disabled':''}>→</button></div>
+ <div class="days">${days.map((d,i)=>`<button data-day="${d}" ${d>today()?'disabled':''} class="${day===d?'on':''}">${'MTWTFSS'[i]} ${+d.slice(-2)}<i><b style="height:${100*total(d)/top}%"></b></i>${total(d)||'–'}</button>`).join('')}</div>
+ <small>${logged.length?Math.round(average(logged.map(d=>total(d))))+' kcal/day across '+logged.length+' logged days, including partial days':'No meals logged this week'}</small>
+ <h2 style="margin-top:20px">${fmt(day)} · ${db.done[day]?'Complete':'Open'}</h2>${summary()+log()}`
+}
+const metrics={weight:['Weight','kg',20,400],waist:['Waist','cm',30,250],fat:['Body fat','%',1,80]}
+function chart(k,dates){
+ const [name,unit]=metrics[k]
+ const points=dates.flatMap((d,i)=>db.body[d]?.[k]?[{i,d,v:db.body[d][k]}]:[])
+ if(!points.length)return `<div class="card"><h3>${name}</h3><p>No readings in this period.</p></div>`
+ const values=points.map(p=>p.v),low=Math.min(...values),high=Math.max(...values)
+ const last=points.at(-1),delta=+(last.v-values[0]).toFixed(2)
+ const coords=points.map(p=>[6+288*p.i/(dates.length-1),high===low?44:78-68*(p.v-low)/(high-low)])
+ const mean=average(points.filter(p=>p.i>=dates.length-7).map(p=>p.v))
+ return `<div class="card"><div class="row"><h3>${name}</h3><h2>${last.v} ${unit}</h2></div>
+ <small>Latest · ${fmt(last.d)}${points.length>1?' · '+(delta>0?'+':'')+delta+' '+unit+' since '+fmt(points[0].d):''}</small>
+ <svg viewBox="0 0 300 88" width="100%" role="img" aria-label="${name} range ${low} to ${high} ${unit}">
+ <path d="M6 10H294 M6 44H294 M6 78H294" stroke="#d9cebe" stroke-dasharray="3 3"/>
+ <polyline fill="none" stroke="#ac5638" stroke-width="2" points="${coords.join(' ')}"/>
+ ${coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="#78432f"><title>${points[i].d} · ${values[i]} ${unit}</title></circle>`).join('')}</svg>
+ <div class="row"><small>${fmt(dates[0])}</small><small>${fmt(day)}</small></div>
+ <small>Range ${low}–${high} ${unit}${mean===null?'':' · 7-day mean '+mean.toFixed(2)+' '+unit}</small></div>`
+}
+function bodyView(){
+ const dates=range(offset(day,1-span),span)
+ const data=db.body[day]||{}
+ return calendar()+`<form id="measure"><section><h2>Measurements</h2><p>Use the same morning conditions. Leave unmeasured fields empty. Scale body fat is an estimate.</p>
+ <div class="grid">${Object.entries(metrics).map(([k,[name,u,min,max]])=>`<label>${name} (${u})<input name="${k}" type="number" step=".01" min="${min}" max="${max}" inputmode="decimal" value="${data[k]??''}"></label>`).join('')}</div>
+ <button class="primary">Save measurements</button></section></form>
+ <section class="row"><h2>Progress</h2>${[7,28,90].map(n=>`<button data-span="${n}" style="text-decoration:${span===n?'underline':'none'}">${n}d</button>`).join('')}</section>
+ <small>Through ${fmt(day)} · Goal 67 kg · About 12% body fat</small>
+ ${Object.keys(metrics).map(k=>chart(k,dates)).join('')}
+ <h2>History</h2>${dates.reverse().filter(d=>db.body[d]).map(d=>`<button class="food" data-day="${d}"><span>${fmt(d)}</span><small>${Object.keys(metrics).filter(k=>db.body[d][k]).map(k=>db.body[d][k]+' '+metrics[k][1]).join(' · ')} ›</small></button>`).join('')}
+ <details><summary>Import measurements</summary><p>Choose a CSV with Date, Weight (kg), Waist (cm), Body Fat (%) in that order. Use YYYY-MM-DD dates. Existing values stay in place.</p><input type="file" id="csv" accept=".csv,text/csv"></details>`
+}
+const tabs={diary:'Diary',week:'Week',body:'Body',review:'Adaptive'}
+function render(){
+ const view=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'diary'
+ const headings={diary:'Nutrition diary',week:'My week',body:'Body tracking',review:'Calorie review'}
+ screenEl.innerHTML=`<header><a href="index.html">‹ Workouts</a><button data-goals>Targets ↗</button></header>
+ <h1>${headings[view]}</h1><nav>${Object.entries(tabs).map(([v,title])=>`<button data-view="${v}" class="${view===v?'on':''}">${title}</button>`).join('')}</nav>
+ ${view==='body'?bodyView():view==='week'?week():view==='review'?adaptive():calendar()+summary()+(window.scanButtons?scanButtons():'')+pantry()+log()+adaptive()}
+ <hr style="border:0;border-top:1px solid #ded5c9;margin-top:28px"><small>Diary stored in this browser. Photo scans use a separate server and OpenAI. Workout backups are separate.</small><button data-disconnect>Forget scan server &amp; access code</button><br><button data-export>Export nutrition & measurements</button>`
+}
+function show(title,html){modal.innerHTML='<button class="close" aria-label="Close" data-close>×</button><h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function edit(x={},goals=false){
+ const existing=items().includes(x)
+ show(goals?'Daily targets':existing?'Edit food':'Add food',`<form>${goals?'':`<button type="button" data-saved>Choose a saved meal</button><label>Food name<input maxlength="65" name="name" required pattern=".*\\S.*" value="${esc(x.name||'')}"></label><label>Meal<select name="meal">${meals.map(m=>`<option ${m===x.meal?'selected':''}>${m}</option>`).join('')}</select></label>` }
+ <div class="grid">${keys.map(k=>`<label>${fields[k]}<input name="${k}" type="number" inputmode="${k==='kcal'?'numeric':'decimal'}" min="${goals||k==='kcal'&&!x.source?1:0}" step="${k==='kcal'&&!x.source?1:0.1}" max="9999" ${goals||k==='kcal'?'required':''} value="${x[k]??''}"></label>`).join('')}</div>
+ ${goals?'':'<small>Values are totals for the amount eaten. Blank nutrients count as zero. Recipe values are estimates.</small><label><input style="display:inline;width:auto" type="checkbox" name="remember"> Save as a reusable meal</label>'}
+ <button class="primary">Save ${goals?'targets':'entry'}</button>${existing?'<button type="button" data-remove>Delete entry</button>':''}</form>`)
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target),v=Object.fromEntries(keys.map(k=>[k,x.source&&k!=='kcal'&&data.get(k)===''?null:+data.get(k)]))
+ if(goals){recordTarget(v.kcal,'Manual');db.goal=v}else{delete db.done[day];const entry={...(x.source?{source:x.source,portion:x.portion,servings:x.servings}:{}),...v,name:data.get('name').trim(),meal:data.get('meal'),id:uid()}
+ if(existing)items()[items().indexOf(x)]=entry;else items().push(entry)
+ if(data.has('remember'))db.custom.push({...entry,id:uid()})}
+ save(goals?'Targets updated':'Food saved')}
+ if(existing)modal.querySelector('[data-remove]').onclick=()=>{delete db.done[day];items().splice(items().indexOf(x),1);save('Entry removed')}
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='measure')return
+ e.preventDefault()
+ const data=Object.fromEntries([...new FormData(e.target)].filter(([,v])=>v).map(([k,v])=>[k,+v]))
+ if(!Object.keys(data).length){
+  if(!db.body[day])return toast('Enter a measurement')
+  if(!confirm('Remove measurements for '+day+'?'))return
+  delete db.body[day]
+ }else db.body[day]=data
+ save('Measurements updated')
+})
+document.addEventListener('change',async e=>{
+ if(e.target.id==='date'&&e.target.value&&e.target.validity.valid){day=e.target.value;render()}
+ if(e.target.id!=='csv'||!e.target.files.length)return
+ const lines=(await e.target.files[0].text()).trim().split(/\r?\n/).slice(1)
+ const copy=structuredClone(db.body)
+ let count=0
+ for(const line of lines){
+  const [d,...values]=line.split(',').map(x=>x.trim())
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||key(parse(d))!==d||d>today()||values.length>3)return toast('Invalid or future date, or unexpected columns')
+  for(const [i,str] of values.entries()){
+   if(!str)continue
+   const k=Object.keys(metrics)[i],v=Number(str)
+   if(!Number.isFinite(v)||v<metrics[k][2]||v>metrics[k][3])return toast('Invalid '+k+' on '+d)
+   copy[d]??={}
+   if(!copy[d][k]){copy[d][k]=v;count++}
+  }
+ }
+ if(!count)return toast('No new measurements')
+ if(confirm('Add '+count+' measurement values?')){db.body=copy;save('Measurements imported')}
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const d=b.dataset
+ if(d.view){location.hash=d.view;return}
+ if(d.day||d.shift){day=d.day||offset(day,+d.shift);if(day>today())day=today();render();if(d.day)window.scrollTo(0,0);return}
+ if(d.span){span=+d.span;render();return}
+ if('complete'in d){db.done[day]=!db.done[day];return save(db.done[day]?'Day complete':'Day reopened')}
+ if('review'in d){
+  const {to}=review()
+  if(!to)return render()
+  show('Change calorie target?',`<p>From ${db.goal.kcal} to ${to} kcal starting today. Your past targets and macro settings stay unchanged.</p><button class="primary" data-approve="${to}">Approve ${to} kcal</button><button data-close>Keep current target</button>`)
+ }
+ if(d.approve&&+d.approve===review().to){recordTarget(+d.approve,'Approved review');return save('Target changed')}
+ if('export'in d){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}))
+  a.download='workout-pal-health-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+ if('close'in d)modal.close()
+ else if('goals'in d)edit(db.goal,true)
+ else if('saved'in d)show('Saved meals',all().map(r=>`<button class="recipe" data-pick="${r.id}">${esc(r.name)}<small>${r.kcal} kcal · ${r.p} g protein · ${r.meal}</small></button>`).join(''))
+ else if(d.pick)edit(all().find(x=>x.id===d.pick))
+ else if(d.edit)edit(items().find(x=>x.id===d.edit))
+ else if(d.add)edit({meal:d.add})
+ else if(d.quick){const x=all().find(x=>x.id===d.quick);items().push({...x,id:uid()});delete db.done[day];save(x.name+' added')}
+})
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})
+window.addEventListener('pageshow',()=>{if(localStorage.getItem(storage)!==stored)location.reload()})
+render()
+</script></html>

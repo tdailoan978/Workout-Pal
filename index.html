@@ -497,6 +497,10 @@ function vHome() {
   };
   const A = S.active;
   return `<div class="head"><div class="spread"><h1>Workouts</h1>${syncBadge()}</div>
+    <nav style="display:flex;gap:12px;margin:18px 0" aria-label="Health">
+      <a class="btn alt" style="text-decoration:none" href="nutrition.html">Nutrition</a>
+      <a class="btn alt" style="text-decoration:none" href="nutrition.html#body">Body tracking</a>
+    </nav>
     <div class="seg" role="group" aria-label="Schedule">
       <button data-sched="holiday" aria-pressed="${S.schedule === 'holiday'}">Holiday · 6 days</button>
       <button data-sched="school" aria-pressed="${S.schedule === 'school'}">School · 4 days</button></div>

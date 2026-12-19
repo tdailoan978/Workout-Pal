@@ -146,6 +146,701 @@ pre.json{max-height:180px;overflow:auto;background:var(--card);border:1px solid 
 <div id="layer"></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
+(function(){
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ window.dailyDashboard=function({session=null,active=null,logsToday=[],health=null}={}){
+  const logs=health?.days||{};
+  const date=new Date(),today=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+  const row=logs[today]||[];
+  const num=(...v)=>{for(const x of v)if(Number.isFinite(x))return +x;return null};
+  const sum=k=>row.some(x=>x[k]==null)?null:row.reduce((a,x)=>a+x[k],0);
+  const kcal=sum('kcal'), protein=sum('p'), fiber=sum('fiber');
+  const goals=health?.goal||{}, goalCalories=health?.changes?.filter(x=>x.date<=today).at(-1)?.to||health?.goal?.kcal||2100;
+  const prog=(label,val,target,unit)=>`<div class="dd-metric"><div><span>${label}</span><b>${val==null?'Unknown':Math.round(val)+unit} <i>/ ${esc(target)}${unit}</i></b></div><div class="dd-track"><span style="width:${target&&val!=null?Math.min(100,Math.max(0,val/target*100)):0}%"></span></div></div>`;
+  const weights=Object.entries(health?.body||{}).map(([d,x])=>({d,w:num(x?.weight)})).filter(x=>x.w>0);
+  const ago=d=>{const t=new Date(d+'T12:00:00'),n=new Date(today+'T12:00:00');return Math.round((n-t)/864e5)};
+  const avg=arr=>arr.length?arr.reduce((s,x)=>s+x.w,0)/arr.length:null;
+  const recent=avg(weights.filter(x=>ago(x.d)>=0&&ago(x.d)<7)), prior=avg(weights.filter(x=>ago(x.d)>=7&&ago(x.d)<14));
+  const trend=recent==null?'Add weigh-ins to see your trend':`${recent.toFixed(1)} kg · 7-day avg${prior==null?'':` · ${recent-prior>0?'+':''}${(recent-prior).toFixed(1)} kg vs prior week`}`;
+  return `<section class="dd-card"><style>.dd-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;color:var(--ink)}.dd-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.dd-head h3{margin:0;font-size:18px}.dd-card a,.dd-action{color:var(--ink);text-decoration:none}.dd-action{border:0;border-radius:10px;padding:10px 13px;background:var(--pc);color:var(--pt);font-weight:700}.dd-grid{display:grid;gap:12px;margin:16px 0}.dd-metric>div:first-child{display:flex;justify-content:space-between;gap:5px}.dd-metric span{font-size:13px;color:var(--mute)}.dd-metric b{font-size:13px}.dd-metric i{font-style:normal;color:var(--mute);font-weight:400}.dd-track{height:5px;background:var(--line);border-radius:8px;margin-top:7px;overflow:hidden}.dd-track span{display:block;height:100%;background:var(--pc);color:var(--pt)}.dd-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.dd-links a{padding:10px 8px;border:1px solid var(--line);border-radius:9px;font-size:14px}.dd-links a:first-child{background:var(--ink);color:var(--card)}.dd-trend{font-size:13px;color:var(--mute);margin:8px 0 0}</style>
+   <div class="dd-head"><h3>${active?'Workout in progress':logsToday.length?'Completed today':session?'Today’s session':'Rest day'}</h3>${!active&&logsToday.length?'<b>'+logsToday.map(l=>esc(l.sessionName)).join(', ')+'</b>':active?`<button class="dd-action" data-act="resume">Resume ${esc(active.log.sessionName)}</button>`:session?`<button class="dd-action" data-open="${esc(session.id)}">${esc(session.name||'Start workout')}</button>`:''}</div>
+   <div class="dd-grid">${prog('Calories',kcal,goalCalories,' kcal')}${prog('Protein',protein,goals.p??140,' g')}${prog('Fiber',fiber,goals.fiber??30,' g')}</div>
+   <div class="dd-trend">Weight · ${esc(trend)}</div><nav class="dd-links"><a href="nutrition.html">Nutrition diary</a><a href="nutrition.html#body">Body history</a><a href="nutrition.html#week">Week</a></nav></section>`;
+ };
+})();
+
+</script>
+<script>
+(() => {
+  const keys = ['wp.logs', 'wp.health.v1', 'wp.active', 'wp.schedule', 'wp.mute', 'wp.variants', 'wp.training.v1'];
+  const undoKey = 'wp.backup.undo.v1';
+  const statusKey = 'wp.backup.status.v1';
+  const MAX_BYTES = 8 * 1024 * 1024;
+  const own = (o, k) => Object.hasOwn(o, k);
+  const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const list = (x, test) => Array.isArray(x) && x.every(test);
+  const map = (x, test) => object(x) && Object.entries(x).every(([k, v]) => test(v, k));
+  const number = x => Number.isFinite(x) && x >= 0 && x <= 1e9;
+  const optional = test => x => x == null || test(x);
+  const id = x => typeof x === 'string' && /^[\w.:-]{1,250}$/.test(x);
+  const str = x => typeof x === 'string' && x.length <= 10000;
+  const day = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x)
+    && Number.isFinite(Date.parse(x)) && new Date(x).toISOString().slice(0, 10) === x;
+  const timestamp = x => typeof x === 'string' && day(x.slice(0, 10)) && Number.isFinite(Date.parse(x));
+  const schedule = x => ['school', 'holiday'].includes(x);
+  const bool = x => typeof x === 'boolean';
+  const macros = ['kcal', 'p', 'c', 'f', 'fiber'];
+  const safe = (x, depth = 0) => {
+    if (depth > 20) return false;
+    if (Array.isArray(x)) return x.every(v => safe(v, depth + 1));
+    if (object(x)) return Object.entries(x).every(([k, v]) =>
+      !/^(?:__proto__|constructor|prototype)$/i.test(k)
+      && !/(?:api[_-]?key|credentials?|password|secret|authorization|(?:access|refresh)[_-]?token|base64|photo(?:file|data|url)|image(?:file|data|url))/i.test(k)
+      && !/[<>"'&\x00-\x1f]/.test(k) && safe(v, depth + 1));
+    if (typeof x === 'string') return str(x) && !/[<>\x00]/.test(x) && !/^\s*(?:data:|blob:)/i.test(x);
+    return x === null || bool(x) || Number.isFinite(x);
+  };
+  const set = x => object(x) && id(x.exerciseId) && str(x.exerciseName)
+    && optional(id)(x.slotId) && optional(str)(x.choice)
+    && Number.isInteger(x.set) && x.set > 0 && x.set <= 100
+    && (x.side == null || ['L', 'R'].includes(x.side))
+    && ['weightKg', 'reps', 'seconds', 'meters', 'rir', 'pain'].every(k => optional(number)(x[k]))
+    && optional(bool)(x.skipped) && optional(timestamp)(x.at);
+  const log = x => object(x) && id(x.id) && id(x.sessionId)
+    && timestamp(x.startedAt) && optional(timestamp)(x.finishedAt)
+    && optional(schedule)(x.schedule) && optional(day)(x.date) && list(x.sets, set)
+    && optional(str)(x.sessionName) && optional(str)(x.notes);
+  const variants = x => map(x, (v, k) => id(k) && id(v));
+  const draft = x => object(x) && log(x.log) && !x.log.finishedAt && id(x.sessionId) && x.sessionId === x.log.sessionId
+    && Number.isInteger(x.i) && x.i >= 0 && x.i <= 1000
+    && map(x.entries, (v, k) => /^\d+$/.test(k) && set(v))
+    && optional(o => map(o, (v, k) => id(k) && optional(str)(v)))(x.choices)
+    && optional(variants)(x.variants) && optional(bool)(x.finishing)
+    && optional(o => map(o, v => list(v, set) && v.length >= 1 && v.length <= 2))(x.prior)
+    && (typeof window.validDraft !== 'function' || window.validDraft(x));
+  const food = x => object(x) && id(x.id) && str(x.name) && ['Breakfast','Lunch','Dinner','Snacks'].includes(x.meal)
+    && number(x.kcal) && macros.slice(1).every(k => own(x, k) && optional(number)(x[k]))
+    && optional(v=>object(v)&&day(v.date)&&id(v.id))(x.repeatedFrom)
+    && optional(id)(x.foodId) && optional(id)(x.photoId) && optional(str)(x.portion)
+    && optional(v => number(v) && v > 0 && v <= 100)(x.percent)
+    && optional(v => number(v) && v > 0 && v <= 100)(x.servings)
+    && optional(v => object(v) && macros.every(k => own(v, k) && optional(number)(v[k])))(x.full);
+  const personal = x => object(x) && id(x.id) && x.personal === true
+    && ['en','zh','py','aliases','about','origin'].every(k => str(x[k]))
+    && ['g','ml','serving'].includes(x.measure) && x.unit === 'serving'
+    && optional(str)(x.restaurant) && optional(v=>[0.5,1,1.5].includes(v))(x.savedOil)
+    && number(x.oil) && number(x.size) && x.size > 0 && Array.isArray(x.values) && x.values.length === 5
+    && number(x.values[0]) && x.values.slice(1).every(optional(number));
+  const body = x => map(x, (v, k) => ['weight','waist','fat'].includes(k) && number(v) && v > 0);
+  const health = x => object(x) && map(x.days, (v, k) => day(k) && list(v, food))
+    && map(x.done, (v, k) => day(k) && bool(v)) && map(x.body, (v, k) => day(k) && body(v))
+    && list(x.custom, food) && object(x.goal) && macros.every(k => number(x.goal[k])) && x.goal.kcal > 0
+    && list(x.changes, v => object(v) && day(v.date) && number(v.from) && number(v.to) && v.to > 0 && str(v.reason) && !/["'&]/.test(v.reason))
+    && optional(v => map(v, (d, k) => /^[a-f0-9]{64}$/.test(k) && day(d)))(x.importedPhotos)
+    && optional(v => list(v, personal))(x.personalFoods) && optional(v => list(v, id))(x.foodStars);
+  const training = x => object(x) && map(x.checks, (v, k) => day(k) && map(v,(rating,key)=>
+      ['sleep','energy','soreness','motivation','joints'].includes(key)&&Number.isInteger(rating)&&rating>=1&&rating<=5))
+    && map(x.increments, (v, k) => id(k) && number(v) && v >= 0.01 && v <= 100)
+    && list(x.symptoms, v => object(v) && id(v.id) && day(v.date) && id(v.exerciseId)
+      && str(v.exerciseName) && str(v.location) && str(v.timing) && Number.isInteger(v.severity) && v.severity>=0 && v.severity<=10);
+  const validators = [x => list(x, log), health, draft, schedule, bool, variants, training];
+  const labels = ['Workout history','Nutrition and measurements','Workout draft','Schedule','Sound preference','Exercise preferences','Training notes'];
+
+  function decode(text) {
+    if (typeof text !== 'string' || text.length > MAX_BYTES) throw Error('This file is too large for local restore.');
+    const value = JSON.parse(text);
+    let data;
+    if (value?.app === 'workout-pal-backup') {
+      if (value.version !== 1 || !object(value.data)) throw Error('This backup version is unsupported.');
+      data = value.data;
+    } else if (Array.isArray(value) || (value?.app === 'workout-player' && Array.isArray(value.logs))) {
+      data = {'wp.logs': Array.isArray(value) ? value : value.logs};
+    } else if (object(value?.days) && object(value?.goal)) {
+      data = {'wp.health.v1': value};
+    } else throw Error('Choose a Workout Pal backup, workout log export, or nutrition export.');
+    const present = Object.keys(data);
+    if (present.some(k => !keys.includes(k))) throw Error('This backup contains unsupported storage fields.');
+    for (const [i, k] of keys.entries()) {
+      if (own(data, k) && (!safe(data[k]) || !validators[i](data[k]))) throw Error(labels[i] + ' contains invalid or unsupported data.');
+    }
+    return data;
+  }
+
+  const canonical = x => Array.isArray(x) ? x.map(canonical) : object(x)
+    ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canonical(x[k])])) : x;
+  const equal = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+  function merge(device, file, preferFile = false) {
+    const stats = {added: 0, same: 0, conflicts: 0};
+    const result = {...device};
+    function one(a, b) {
+      if (a === undefined) { stats.added++; return b; }
+      if (equal(a, b)) { stats.same++; return a; }
+      stats.conflicts++;
+      return preferFile ? b : a;
+    }
+    function records(a, b, identity = v => v.id) {
+      const rows = new Map(a.map(v => [identity(v), v]));
+      for (const v of b) {
+        const k = identity(v);
+        rows.set(k, one(rows.get(k), v));
+      }
+      return [...rows.values()];
+    }
+    function keyed(a, b, join = one) {
+      const rows = {...a};
+      for (const [k, v] of Object.entries(b)) rows[k] = join(own(rows, k) ? rows[k] : undefined, v);
+      return rows;
+    }
+    for (const k of keys) {
+      if (!own(file, k)) continue;
+      const a = device[k], b = file[k];
+      if (k === 'wp.logs') result[k] = records(a || [], b);
+      else if (k === 'wp.variants') result[k] = keyed(a || {}, b);
+      else if (k === 'wp.health.v1') {
+        const duplicatePhotos = new Set(Object.keys(b.importedPhotos || {}).filter(id => own(a?.importedPhotos || {}, id)));
+        const exclusive = (days, keep) => Object.fromEntries(Object.entries(days).map(
+          ([d, rows]) => [d, keep ? rows : rows.filter(v => !duplicatePhotos.has(v.photoId))]));
+        const days = keyed(exclusive(a?.days || {}, !preferFile), exclusive(b.days, preferFile), (l, r) => records(l || [], r));
+        const done = keyed(a?.done || {}, b.done);
+        // A merged day with a different list of foods needs review again.
+        for (const [date, entries] of Object.entries(days)) {
+          if (a?.days[date] && b.days[date] && !equal(entries, a.days[date]) && !equal(entries, b.days[date])) delete done[date];
+          else if (done[date] && !b.done[date] && b.days[date]?.length && !equal(entries, a?.days[date])) delete done[date];
+        }
+        // Calorie target and its effective-date history form a single setting.
+        const targetSettings = v => ({goal:v.goal, changes:v.changes});
+        const settings = one(a && targetSettings(a), targetSettings(b));
+        result[k] = {
+          ...b, ...a, days, done, ...settings,
+          body: keyed(a?.body || {}, b.body, (l,r) => keyed(l || {}, r)),
+          custom: records(a?.custom || [], b.custom),
+        };
+        if (a?.importedPhotos || b.importedPhotos) result[k].importedPhotos = keyed(a?.importedPhotos || {}, b.importedPhotos || {});
+        if (a?.personalFoods || b.personalFoods) result[k].personalFoods = records(a?.personalFoods || [], b.personalFoods || []);
+        if (a?.foodStars || b.foodStars) result[k].foodStars = [...new Set([...(a?.foodStars || []), ...(b.foodStars || [])])];
+      } else if (k === 'wp.training.v1') {
+        result[k] = {...b, ...a,
+          checks: keyed(a?.checks || {}, b.checks),
+          increments: keyed(a?.increments || {}, b.increments),
+          symptoms: records(a?.symptoms || [], b.symptoms)};
+      } else result[k] = one(a, b);
+    }
+    const active = result['wp.active'];
+    if (active && result['wp.logs']?.some(l => l.id === active.log.id && l.finishedAt)) {
+      delete result['wp.active'];
+      stats.finishedDraft = true;
+    }
+    return {result, stats};
+  }
+
+  const snapshot = () => Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)]));
+  const read = data => Object.fromEntries(Object.entries(data).filter(([, v]) => v !== null).map(([k,v]) => [k,JSON.parse(v)]));
+  const write = (k, v) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+  const meta = k => {
+    try { return JSON.parse(localStorage.getItem(k)) || {}; }
+    catch { return {}; }
+  };
+  // A lightweight change detector for undo. It carries no user content.
+  function fingerprint(value) {
+    let hash = 2166136261;
+    const string = JSON.stringify(value);
+    for (let i = 0; i < string.length; i++) hash = Math.imul(hash ^ string.charCodeAt(i), 16777619);
+    return String(string.length) + ':' + String(hash >>> 0);
+  }
+  function apply(before, after, undo) {
+    const changed = Object.keys(after).filter(k => before[k] !== after[k]);
+    if (!changed.length) return false;
+    const completed = [];
+    const previousUndo = localStorage.getItem(undoKey);
+    const old = Object.fromEntries(changed.map(k => [k,before[k]]));
+    const checks = Object.fromEntries(changed.map(k => [k,fingerprint(after[k])]));
+    try {
+      // Reserve undo space before changing any application data.
+      if (undo) write(undoKey, JSON.stringify({old, checks}));
+      for (const k of changed) {
+        write(k, after[k]);
+        completed.push(k);
+      }
+      if (!undo) write(undoKey, null);
+    } catch (err) {
+      // Free new values before restoring previous ones, including near quota.
+      completed.forEach(k => write(k, null));
+      write(undoKey, null);
+      completed.forEach(k => write(k, before[k]));
+      write(undoKey, previousUndo);
+      throw err;
+    }
+    return true;
+  }
+  const wrap = data => ({app:'workout-pal-backup', version:1, exportedAt:new Date().toISOString(), data});
+  const displayDate = value => timestamp(value) ? new Date(value).toLocaleString() : '';
+  function status() {
+    const state = meta(statusKey);
+    return {
+      saved: displayDate(state.confirmedAt),
+      exported: displayDate(state.exportedAt),
+      due: !timestamp(state.confirmedAt) || Date.now() - Date.parse(state.confirmedAt) >= 7 * 86400000,
+    };
+  }
+  function html() {
+    const {saved,due} = status();
+    return `<section style="margin:14px 0"><button class="btn sm alt" data-wp-backup="open">Backup &amp; restore</button>
+      <p class="small mute" data-wp-backup-status>${saved ? 'Last confirmed backup · '+saved : status().exported?'Backup copy awaiting confirmation':'No backup confirmed yet'}${due ? ' · Weekly reminder' : ''}</p></section>`;
+  }
+
+  let dialog, staged;
+  function show() {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.style.cssText = 'box-sizing:border-box;width:min(92vw,540px);max-height:85dvh;overflow:auto;border-radius:16px;padding:20px;color:CanvasText;background:Canvas;border:1px solid GrayText';
+      dialog.setAttribute('aria-labelledby','wp-backup-title');
+      dialog.addEventListener('close', () => staged = null);
+      document.body.append(dialog);
+    }
+    const {saved,exported,due} = status();
+    dialog.innerHTML = `<h2 id="wp-backup-title">Backup &amp; restore</h2>
+      <p>Save workouts, nutrition, measurements, favourites, settings and your current workout in one JSON file.</p>
+      <p id="wp-backup-saved"></p><p id="wp-backup-exported"></p>
+      <p>On iPhone, open the downloaded file in Files and move it to iCloud Drive → Workout Pal → Backups. Keep a dated copy. Open the copy there before confirming below. Shortcuts can move an existing file to that folder.</p>
+      <div style="display:grid;gap:8px">
+        <button class="btn" data-wp-backup="download">Download backup</button>
+        <button class="btn alt" data-wp-backup="confirm" ${exported?'':'disabled'}>I saved and checked the backup copy</button>
+        <label>Preview restore<input style="display:block;width:100%;margin:8px 0" id="wp-backup-file" type="file" accept=".json,application/json"></label>
+        <div id="wp-backup-preview"></div>
+        ${localStorage.getItem(undoKey) ? '<button class="btn alt" data-wp-backup="undo">Undo last restore</button>' : ''}
+        <p id="wp-backup-message" role="status"></p>
+        <button class="btn alt" data-wp-backup="close">Close</button>
+      </div>`;
+    dialog.querySelector('#wp-backup-saved').textContent = (saved ? 'Last confirmed backup · '+saved : 'No backup copy confirmed') + (due ? ' · Weekly reminder' : '');
+    dialog.querySelector('#wp-backup-exported').textContent = exported ? 'Last download requested · '+exported : '';
+    if (!dialog.open) dialog.showModal();
+  }
+  function message(text) { dialog.querySelector('#wp-backup-message').textContent = text; }
+  function preview(file) {
+    const before = snapshot();
+    const current = read(before);
+    const {stats} = merge(current, file);
+    staged = {before, current, file};
+    const section = dialog.querySelector('#wp-backup-preview');
+    section.innerHTML = `<p id="wp-backup-counts"></p>
+      ${stats.conflicts ? `<label>For conflicting records
+        <select id="wp-backup-conflicts"><option value="device">Keep this device’s version</option><option value="file">Use the backup file’s version</option></select>
+      </label>` : ''}
+      <p>You can undo this restore while the restored sections are unchanged.</p>
+      <button class="btn" data-wp-backup="restore">Apply restore</button>`;
+    section.querySelector('#wp-backup-counts').textContent =
+      labels.filter((_,i) => own(file,keys[i])).join(', ') + '. '
+      + stats.added + ' new, ' + stats.same + ' matching, ' + stats.conflicts + ' conflicting records or settings.'
+      + (stats.finishedDraft ? ' A completed workout matches the draft. Its saved history takes priority.' : '');
+  }
+
+  document.addEventListener('change', async e => {
+    if (e.target.id !== 'wp-backup-file') return;
+    const input = e.target, file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    staged = null;
+    dialog.querySelector('#wp-backup-preview').replaceChildren();
+    try {
+      if (file.size > MAX_BYTES) throw Error('This file is too large for local restore.');
+      const data = decode(await file.text());
+      if (dialog.open && dialog.contains(input)) { preview(data); message(''); }
+    } catch (err) {
+      if (dialog.open && dialog.contains(input)) message(err instanceof SyntaxError ? 'This file is not valid JSON.' : err.message);
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const action = e.target.closest('[data-wp-backup]')?.dataset.wpBackup;
+    if (!action) return;
+    if (action === 'open') return show();
+    if (action === 'close') return dialog.close();
+    try {
+      if (action === 'download') {
+        const backup = wrap(read(snapshot()));
+        const json = JSON.stringify(backup);
+        decode(json);
+        const url = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'workout-pal-backup-' + backup.exportedAt.replaceAll(':','-').slice(0,19) + '.json';
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url),30000);
+        write(statusKey, JSON.stringify({...meta(statusKey),exportedAt:backup.exportedAt}));
+        staged = null;
+        show();
+        message('Download requested. Check your saved file before confirming.');
+      } else if (action === 'confirm') {
+        const state = meta(statusKey);
+        if (!timestamp(state.exportedAt)) return;
+        write(statusKey, JSON.stringify({...state,confirmedAt:state.exportedAt}));
+        const homeStatus = document.querySelector('[data-wp-backup-status]');
+        if (homeStatus) homeStatus.textContent = 'Last confirmed backup · ' + status().saved + (status().due ? ' · Weekly reminder' : '');
+        show();
+        message('Backup copy confirmed.');
+      } else if (action === 'restore' && staged) {
+        if (!equal(snapshot(), staged.before)) {
+          preview(staged.file);
+          return message('Data changed after preview. Review the updated counts and apply again.');
+        }
+        const useFile = dialog.querySelector('#wp-backup-conflicts')?.value === 'file';
+        const {result} = merge(staged.current, staged.file, useFile);
+        const after = Object.fromEntries(keys.map(k => [k, own(result,k) ?
+          (equal(result[k], staged.current[k]) ? staged.before[k] : JSON.stringify(result[k])) : null]));
+        decode(JSON.stringify(wrap(result)));
+        if (apply(staged.before, after, true)) location.reload();
+        else message('Everything in this file already matches the selected restore options.');
+      } else if (action === 'undo') {
+        const saved = meta(undoKey), current = snapshot();
+        if (!saved.old || Object.keys(saved.old).some(k => !keys.includes(k) || saved.checks?.[k] !== fingerprint(current[k]))) {
+          return message('The restored data has changed. Export your latest backup before restoring any older copy.');
+        }
+        if (window.confirm('Replace the restored sections with their state before the last restore?')) {
+          apply(current, saved.old, false);
+          location.reload();
+        }
+      }
+    } catch (err) {
+      message(err.name === 'QuotaExceededError' ? 'Local storage is full. The restore needs space for its undo copy.' : err.message);
+    }
+  });
+  window.WPBackup = {html, decode, merge};
+})();
+
+</script>
+<script>
+(function(){
+ const STORE='wp.training.v1';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ const read=()=>{try{const x=JSON.parse(localStorage.getItem(STORE)||'{}');return {checks:x.checks||{},increments:x.increments||{},symptoms:Array.isArray(x.symptoms)?x.symptoms:[]}}catch{return {checks:{},increments:{},symptoms:[]}}};
+ const write=x=>localStorage.setItem(STORE,JSON.stringify(x));
+ const id=()=>Math.random().toString(36).slice(2,11).replace(/[^a-z0-9]/g,'');
+ const questions=[['sleep','Sleep'],['energy','Energy'],['soreness','Soreness'],['motivation','Motivation'],['joints','Joint discomfort']];
+ const style=`<style>.ck-wrap{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px;border-radius:14px;margin:12px 0}.ck-wrap h3{margin:0 0 8px}.ck-wrap p{color:var(--mute);font-size:14px}.ck-btn{min-height:42px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:9px;padding:8px 12px;margin:3px}.ck-wrap label{display:block;margin:10px 0 5px}.ck-wrap select,.ck-wrap input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%;max-width:100%}.ck-row{display:flex;gap:4px;flex-wrap:wrap}.ck-wrap dialog{max-height:85dvh;overflow:auto;max-width:420px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}.ck-wrap dialog::backdrop{background:#0008}</style>`;
+ const button=(action,label)=>`<button class="ck-btn" type="button" data-check="${action}">${esc(label)}</button>`;
+ const history=rows=>rows.length?`<details><summary>Discomfort history (${rows.length})</summary><div>${rows.slice().reverse().map(x=>`<p>${esc(x.date)} · ${esc(x.exerciseName)} · ${esc(x.location)} · ${esc(x.severity)}/10 · ${esc(x.timing)}</p>`).join('')}</div></details>`:'';
+ const form=(kind,title,fields)=>`<dialog data-form="${kind}" aria-label="${title}"><form data-check-form="${kind}">
+    <h3>${title}</h3>${fields}<p role="alert"></p><div class="ck-row"><button class="ck-btn">Save</button>${button('close','Cancel')}</div>
+    </form></dialog>`;
+ function symptoms(ex,rows){
+   return button('symptom','Log discomfort')+history(rows)+form('symptom','Log discomfort',`
+     <label>Exercise<select name="exerciseId" required>${ex.length>1?'<option value="">Choose movement</option>':''}
+      ${ex.map(x=>`<option value="${esc(x.id)}" data-name="${esc(x.name)}">${esc(x.label||x.name)}</option>`).join('')}</select></label>
+     <label>Location<input name="location" maxlength="80" required pattern=".*\\S.*"></label>
+     <label>Severity · 0–10<input type="number" inputmode="numeric" name="severity" min="0" max="10" required></label>
+     <label>Timing<input name="timing" maxlength="160" required pattern=".*\\S.*" placeholder="During, after, or next morning"></label>`);
+ }
+ function home(plan){
+   const d=read(),check=d.checks[today()],moves=[];
+   for(const session of plan.sessions)for(const block of session.blocks){
+     if(block.type==='note')continue;
+     for(const slot of block.exercises||[block])for(const ex of slot.variants||[slot]){
+       if(ex.name&&ex.id)moves.push({...ex,label:session.name+' · '+ex.name});
+     }
+   }
+   return style+`<section class="ck-wrap"><h3>Recovery</h3>
+    ${button('daily',check?'Update check-in':'Daily check-in')}
+    ${form('daily','Daily check-in',`<p>Today · ${today()} · Skip any rating.</p>`+questions.map(([key,label])=>
+      `<label>${label}<select name="${key}"><option value="">Skip</option>${[1,2,3,4,5].map(n=>
+       `<option value="${n}" ${check?.[key]===n?'selected':''}>${n}${n===1?' · Low':n===5?' · High':''}</option>`).join('')}</select></label>`).join(''))}
+    ${symptoms(moves,d.symptoms)}</section>`;
+ }
+ function movement(ex){
+   return style+'<div class="ck-wrap">'+symptoms([ex],read().symptoms.filter(x=>x.exerciseId===ex.id))+'</div>';
+ }
+ document.addEventListener('click',e=>{
+   const b=e.target.closest('[data-check]');
+   if(!b)return;
+   if(b.dataset.check==='close')b.closest('dialog').close();
+   else b.closest('.ck-wrap').querySelector('[data-form="'+b.dataset.check+'"]').showModal();
+ });
+ document.addEventListener('submit',e=>{
+   const f=e.target,kind=f.dataset.checkForm;
+   if(!kind)return;
+   e.preventDefault();
+   const data=read(),date=today(),fd=new FormData(f);
+   if(kind==='daily'){
+     const ratings=Object.fromEntries(questions.filter(([k])=>fd.get(k)).map(([k])=>[k,Number(fd.get(k))]));
+     if(Object.keys(ratings).length)data.checks[date]=ratings;else delete data.checks[date];
+   }else{
+     data.symptoms.push({id:id(),date,exerciseId:fd.get('exerciseId'),exerciseName:f.elements.exerciseId.selectedOptions[0].dataset.name,
+       location:fd.get('location').trim(),severity:Number(fd.get('severity')),timing:fd.get('timing').trim()});
+   }
+   try{write(data)}catch{f.querySelector('[role=alert]').textContent='Could not save. Check available storage.';return}
+   f.closest('dialog').close();
+   window.refreshTraining();
+ });
+ window.Checkin={home,movement};
+})();
+
+</script>
+<script>
+(() => {
+ const recentDays=42
+ const maxIncreaseFraction=0.10
+ const dayNumber=date=>Date.parse(date+'T00:00:00Z')/86400000
+ const matching=(entry,exerciseId,former)=>entry.exerciseId===exerciseId||
+   Boolean(former&&entry.exerciseId===former.slot&&former.names.includes(entry.choice||entry.exerciseName))
+
+ function complete(rows,sets,perSide){
+   const sides=perSide?['L','R']:[null]
+   if(rows.length!==sets*sides.length)return false
+   return Array.from({length:sets},(_,i)=>i+1).every(set=>sides.every(side=>
+     rows.some(row=>row.set===set&&(row.side??null)===side&&!row.skipped&&Number.isFinite(row.reps)&&Number.isFinite(row.weightKg))
+   ))
+ }
+
+ function progression({logs,ex,sets,previous,training={},today}){
+   if(ex.target?.type!=='reps'||!Number.isFinite(ex.target.max)||
+     !['weight','bodyweight-plus'].includes(ex.load)||ex.tags?.includes('tendon')||
+     ex.toFailureLastSet||!Number.isInteger(sets)||sets<1)return null
+   const hold=message=>({message,weight:null})
+   const former=previous?.get(ex.id)
+   const age=date=>dayNumber(today)-dayNumber(date)
+   const history=logs.filter(log=>age(log.date)>=0&&age(log.date)<=recentDays)
+     .map(log=>({log,rows:(log.sets||[]).filter(entry=>matching(entry,ex.id,former))}))
+     .filter(({rows})=>rows.length)
+     .sort((a,b)=>b.log.date.localeCompare(a.log.date)||String(b.log.startedAt).localeCompare(String(a.log.startedAt)))
+   const sessions=history.slice(0,2)
+
+   const discomfort=(training.symptoms||[]).some(x=>x.exerciseId===ex.id&&
+     x.severity>0&&age(x.date)>=0&&(age(x.date)<=14||x.date>=sessions[1]?.log.date))
+   if(discomfort||sessions.some(({rows})=>rows.some(row=>row.pain>0))){
+     return hold('Recent discomfort recorded for this movement. Hold the load increase.')
+   }
+   const check=training.checks?.[today]
+   if(check&&(check.sleep<=2||check.energy<=2||check.motivation<=2||check.soreness>=4||check.joints>=4)){
+     return hold('Today’s recovery check-in calls for holding the load.')
+   }
+   if(sessions.length<2||sessions[0].log.date===sessions[1].log.date||
+      !sessions.every(({log,rows})=>log.finishedAt&&complete(rows,sets,ex.perSide))){
+     return hold('Use two recent workouts on separate days with all planned sets logged for this movement.')
+   }
+   const rows=sessions.flatMap(session=>session.rows)
+   const current=rows[0].weightKg
+   if(current<=0||rows.some(row=>row.weightKg!==current)){
+     return hold('Build two consistent sessions at the same logged load before increasing.')
+   }
+   if(rows.some(row=>row.reps<ex.target.max)){
+     return hold('Keep the current load and build toward the top of the rep range on every set.')
+   }
+   if(rows.some(row=>!Number.isFinite(row.rir)||row.rir<2)){
+     return hold('Keep the current load until every set reaches the top of the rep range with at least 2 reps in reserve.')
+   }
+   if(ex.logPain&&!sessions.every(({rows})=>rows.some(row=>row.pain===0))){
+     return hold('Record the movement’s discomfort rating in both workouts before an increase is suggested.')
+   }
+   const increment=training.increments?.[ex.id]
+   if(!Number.isFinite(increment)||increment<=0){
+     return hold('Set the smallest available weight increment for this movement to see a suggestion.')
+   }
+   if(increment/current>maxIncreaseFraction){
+     return hold('The saved increment exceeds 10% of the current load. Keep the current load.')
+   }
+   const weight=Number((current+increment).toFixed(4))
+   if(!Number.isFinite(weight)||weight<=current)return null
+   return {message:'Both recent workouts met the rep target with at least 2 reps in reserve. Consider one weight increment if the movement feels comfortable today.',weight}
+ }
+
+ if(typeof window!=='undefined')window.progression=progression
+ if(typeof module!=='undefined')module.exports=progression
+})()
+
+</script>
+<script>
+(() => {
+  const muscles = {
+    chest:'Chest', lats:'Lats', back:'Upper back', front:'Front delts', side:'Side delts', rear:'Rear delts',
+    cuff:'Rotator cuff', biceps:'Biceps and elbow flexors', triceps:'Triceps', grip:'Grip and forearms',
+    quads:'Quads', glutes:'Glute max', hip:'Hip abductors', hamstrings:'Hamstrings', calves:'Calves',
+    shins:'Tibialis anterior', trunk:'Abs and obliques', spinal:'Spinal extensors',
+  };
+  // Primary targets followed by meaningfully loaded secondary muscles.
+  const thrust = ['glutes','hamstrings'];
+  const squat = ['quads glutes',''];
+  const splitSquat = ['quads glutes','hip'];
+  const hinge = ['hamstrings glutes','spinal'];
+  const press = ['chest','front triceps'];
+  const pulldown = ['lats','back biceps grip'];
+  const row = ['back lats','rear biceps grip'];
+  const carry = ['grip','back trunk'];
+  const pinch = ['grip',''];
+  const calf = ['calves',''];
+  const core = ['trunk',''];
+  const triceps = ['triceps',''];
+  const curl = ['biceps',''];
+  const legCurl = ['hamstrings',''];
+
+  const slots = new Map(Object.entries({
+    'lower-a-hip-thrust':thrust,
+    'lower-a-squat':squat,
+    'lower-a-bulgarian-split-squat':splitSquat,
+    'lower-a-hip-abduction':['hip',''],
+    'lower-a-standing-calf-raise':calf,
+    'lower-a-pelvic-curl':core,
+    'lower-a-farmers-carry':carry,
+    'upper-a-pull-up':pulldown,
+    'upper-a-incline-db-press':press,
+    'upper-a-chest-supported-row':row,
+    'upper-a-landmine-press':['front chest','triceps trunk'],
+    'upper-a-face-pull':['rear back','cuff biceps'],
+    'upper-a-grip-hold':pinch,
+    'upper-a-ez-bar-curl':curl,
+    'upper-a-rope-pushdown':triceps,
+    'lower-b-hip-extension':thrust,
+    'lower-b-rdl':hinge,
+    'lower-b-back-extension':['trunk spinal','glutes'],
+    'lower-b-leg-curl':legCurl,
+    'lower-b-leg-accessory':splitSquat,
+    'lower-b-seated-calf-raise':calf,
+    'lower-b-cable-crunch':core,
+    'lower-b-pallof-press':core,
+    'lower-b-side-plank':['trunk','hip'],
+    'upper-b-chest-press':press,
+    'upper-b-one-arm-db-row':row,
+    'upper-b-neutral-grip-pulldown':pulldown,
+    'upper-b-cable-lateral-raise':['side',''],
+    'upper-b-trunk-control':core,
+    'upper-b-cable-external-rotation':['cuff',''],
+    'upper-b-hammer-curl':['biceps','grip'],
+    'upper-b-triceps-extension':triceps,
+    'upper-b-grip-finisher':pinch,
+    'weak-point-single-leg-hip-thrust':thrust,
+    'weak-point-single-leg-calf-raise':calf,
+    'weak-point-tibialis-raise':['shins',''],
+    'weak-point-back-extension':['trunk spinal','glutes'],
+    'weak-point-pelvic-curl':core,
+    'weak-point-side-plank':['trunk','hip'],
+    'weak-point-farmers-carry':carry,
+    'weak-point-static-grip':pinch,
+    'weak-point-finger-extensions':pinch,
+  }));
+  const overrides = new Map(Object.entries({
+    'lower-a-farmers-carry--suitcase-carry':['grip trunk','back'],
+    'lower-b-hip-extension--cable-pull-through':hinge,
+    'lower-b-rdl--wall-tap-hip-hinge':null,
+    'lower-b-rdl--standing-cable-hip-extension':thrust,
+    'lower-b-back-extension--prone-leg-lift':['glutes','spinal'],
+    'lower-b-leg-accessory--leg-press':squat,
+    'upper-a-face-pull--low-cable-rear-delt-fly':['rear','back'],
+    'upper-a-landmine-press--standing-split-stance-cable-press':['chest','front triceps trunk'],
+    'upper-a-landmine-press--supported-incline-cable-press':press,
+    'upper-a-grip-hold--suitcase-hold':['grip','trunk'],
+    'upper-b-grip-finisher--suitcase-hold':['grip','trunk'],
+    'weak-point-back-extension--prone-leg-lift':['glutes','spinal'],
+    'weak-point-farmers-carry--suitcase-carry':['grip trunk','back'],
+    'weak-point-static-grip--suitcase-hold':['grip','trunk'],
+  }));
+  // Retired movements in backups can share a current slot or retain an old ID.
+  function historical(id, names) {
+    if (id === 'lower-b-trap-bar-deadlift' || (id === 'lower-b-hip-extension' && /trap.bar deadlift/i.test(names))) {
+      return ['glutes quads','hamstrings spinal grip'];
+    }
+    if (['lower-b-back-extension','weak-point-back-extension'].includes(id) && /back extension/i.test(names)) {
+      return ['spinal glutes','hamstrings'];
+    }
+    if (id === 'upper-b-ab-wheel') return core;
+    if (id === 'weak-point-wrist-roller') return pinch;
+    if (id === 'lower-a-hanging-knee-raise' || id === 'weak-point-hanging-knee-raise') return core;
+    if (id === 'lower-b-step-up' || id === 'lower-b-step-ups') return splitSquat;
+  }
+
+  function movements(plan) {
+    const index = new Map();
+    for (const session of plan?.sessions || []) {
+      for (const block of session.blocks) {
+        for (const ex of block.exercises || [block]) {
+          const skip = block.type === 'cardio' || block.type === 'note' || ['mobility','tendon-day'].includes(session.id);
+          const slot = skip ? null : slots.get(ex.id) ?? null;
+          index.set(ex.id, {slot:ex.id, profile:slot});
+          for (const v of ex.variants || []) {
+            index.set(v.id, {
+              slot:ex.id,
+              profile:skip ? null : overrides.has(v.id) ? overrides.get(v.id) : slot,
+            });
+          }
+        }
+      }
+    }
+    return index;
+  }
+
+  function findMovement(entry, index, previous) {
+    const direct = index.get(entry.exerciseId);
+    if (direct && direct.slot !== entry.exerciseId) return direct;
+    for (const [id, info] of previous || []) {
+      if (info.slot === entry.exerciseId && info.names.includes(entry.choice || entry.exerciseName)) {
+        return index.get(id) || direct;
+      }
+    }
+    const fromHistory = historical(entry.exerciseId, [entry.exerciseName, entry.choice].filter(x => typeof x === 'string').join(' '));
+    if (fromHistory) return {slot:entry.exerciseId, profile:fromHistory};
+    return direct;
+  }
+
+  function dateKey(d) {
+    if (!Number.isFinite(d.getTime())) return '';
+    const pad = n => String(n).padStart(2,'0');
+    return [d.getFullYear(), pad(d.getMonth()+1), pad(d.getDate())].join('-');
+  }
+  function summarize({logs, plan, today, previous}) {
+    const start = new Date(today + 'T12:00:00');
+    start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+    const monday = dateKey(start);
+    const index = movements(plan);
+    const seenLogs = new Set();
+    const counts = Object.fromEntries(Object.keys(muscles).map(k => [k, {direct:0, indirect:0}]));
+    if (!monday) return {counts, total:0};
+    let totalSets = 0;
+    for (const log of logs || []) {
+      if (!log?.finishedAt || ['mobility','tendon-day'].includes(log.sessionId) || !Array.isArray(log.sets) || seenLogs.has(log.id)) continue;
+      const date = typeof log.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(log.date)
+        ? log.date : dateKey(new Date(log.startedAt));
+      if (!date || date < monday || date > today) continue;
+      if (log.id) seenLogs.add(log.id);
+      const tracked = new Map();
+      for (const set of log.sets) {
+        if (!set || set.skipped || !Number.isInteger(set.set) || set.set <= 0) continue;
+        const movement = findMovement(set, index, previous);
+        if (!movement?.profile) continue;
+        // A completed left or right side credits one round. Both credit the same round.
+        const key = movement.slot + ':' + set.set;
+        if (!tracked.has(key)) tracked.set(key, {direct:new Set(), indirect:new Set()});
+        const round = tracked.get(key);
+        const [primary, secondary] = movement.profile;
+        primary.split(' ').filter(Boolean).forEach(k => round.direct.add(k));
+        secondary.split(' ').filter(Boolean).forEach(k => round.indirect.add(k));
+      }
+      for (const {direct, indirect} of tracked.values()) {
+        for (const k of direct) counts[k].direct++;
+        for (const k of indirect) if (!direct.has(k)) counts[k].indirect++;
+      }
+      totalSets += tracked.size;
+    }
+    return {counts, total:totalSets};
+  }
+
+  function weeklyVolume(options) {
+    const {counts,total} = summarize(options);
+    const rows = Object.entries(counts).filter(([,n]) => n.direct || n.indirect)
+      .map(([id,n]) => `<tr><th scope="row" style="text-align:left;font-weight:500">${muscles[id]}</th><td>${n.direct}</td><td>${n.indirect}</td></tr>`).join('');
+    return `<details><summary>Weekly muscle volume · ${total} completed set${total === 1 ? '' : 's'}</summary>
+      ${rows ? `<table style="text-align:right;width:100%;margin-top:8px">
+        <thead><tr><th scope="col" style="text-align:left">Muscle</th><th scope="col">Direct</th><th scope="col">Indirect</th></tr></thead>
+        <tbody>${rows}</tbody></table>` : '<p>No tracked strength sets logged since Monday.</p>'}
+      <p class="small mute">These are estimates. Direct sets target the muscle. Indirect sets load it as a secondary muscle. Counts use saved workouts and group both sides into one set. Each set can contribute to several muscles.</p>
+      <p class="small mute">Warm-ups, cardio, tendon prep and mobility are excluded.</p></details>`;
+  }
+  weeklyVolume.summarize = summarize;
+  window.weeklyVolume = weeklyVolume;
+})();
+
+</script>
+<script>
 {
 const $ = s => document.querySelector(s);
 const app = $('#app'), layer = $('#layer');
@@ -401,7 +1096,49 @@ function beep(f, d) {
   } catch (e) {}
 }
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-async function wake() { try { if (navigator.wakeLock && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+let wakeEpoch=0;
+async function wake() {
+  if(!navigator.wakeLock || (wl&&!wl.released))return;
+  const epoch=++wakeEpoch;
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    if(epoch===wakeEpoch && S.view==='play')wl=lock;
+    else await lock.release();
+  }catch{}
+}
+function releaseSession(){
+  wakeEpoch++;
+  S.timer=null;
+  try{wl?.release().catch(()=>{});}catch{}
+  wl=null;
+  try{ac?.close().catch(()=>{});}catch{}
+  ac=null;
+  buzz(0);
+}
+function clearSession(){
+  releaseSession();
+  S.active=null;
+  LS.del('wp.active');
+}
+function confirmDiscard(A){
+  const saved=Object.values(A.entries).filter(e=>!e.skipped);
+  const counts=new Map();
+  for(const e of saved){
+    const name=e.choice||e.exerciseName;
+    counts.set(name,(counts.get(name)||0)+1);
+  }
+  S.sheet={type:'confirm',title:'Discard '+A.log.sessionName+'?',
+    text:(saved.length?saved.length+' recorded set'+(saved.length===1?'':'s')+' will be lost. '+[...counts].map(([k,v])=>k+' × '+v).join(', ')+'. ':'No sets recorded. ')+
+      'Only this session will be removed. Your history and schedule will stay unchanged.',
+    ok:'Stop & Discard',run:()=>{if(S.active!==A)return;clearSession();S.view='home';}};
+}
+function resumeTimer(){
+  const t=S.timer;
+  if(t?.pausedAt){
+    const delta=Date.now()-t.pausedAt;
+    t.startAt+=delta;t.endAt+=delta;delete t.pausedAt;
+  }
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (S.view === 'play') wake(); tick(); } });
 
 /* ---------- timer ---------- */
@@ -410,7 +1147,7 @@ const elapsedT = () => S.timer ? (Date.now() - S.timer.startAt) / 1000 : 0;
 function tick() {
   const el = document.getElementById('elapsed');
   if (el && S.active) el.textContent = clock((Date.now() - new Date(S.active.log.startedAt)) / 1000);
-  const T = S.timer; if (!T) return;
+  const T = S.timer; if (!T || T.pausedAt) return;
   const tv = document.getElementById('tval'), fg = document.getElementById('ringfg');
   if (T.mode === 'up') {
     const e = elapsedT(); if (tv) tv.textContent = clock(e);
@@ -436,6 +1173,18 @@ function draft() {
   const A = S.active; if (!A) return LS.del('wp.active');
   LS.set('wp.active', {log:A.log, i:A.i, entries:A.entries, choices:A.choices, variants:A.variants, prior:A.prior, sessionId:A.sessionId, finishing:S.view === 'done'});
 }
+window.validDraft=d=>{
+  try{
+    if(!d||!d.log||d.log.sessionId!==d.sessionId||!sessById(d.sessionId)||!['school','holiday'].includes(d.log.schedule)||!Number.isInteger(d.i)||d.i<0||!d.entries)return false;
+    const steps=d.variants?sessionSteps(d):buildSteps(sessById(d.sessionId),d.log.schedule,{},true);
+    return steps.length>0&&d.i<=steps.length&&Object.entries(d.entries).every(([n,e])=>{
+      const st=steps[n];
+      return st&&['work','cardio'].includes(st.k)&&e&&typeof e.exerciseId==='string'&&typeof e.exerciseName==='string'&&
+        (!d.variants||e.exerciseId===(st.prior?.exerciseId||movement(st).id))&&
+        e.set===(st.set||1)&&(e.side??null)===(st.side??null);
+    });
+  }catch{return false;}
+};
 function restore() {
   const d = LS.get('wp.active', null); if (!d || !S.plan) return;
   const sess = sessById(d.sessionId); if (!sess) return LS.del('wp.active');
@@ -543,8 +1292,7 @@ function finish() {
   log.finishedAt = new Date().toISOString();
   const n = document.getElementById('notes'); if (n) log.notes = n.value.trim();
   saveLog(log);
-  S.active = null; S.timer = null; LS.del('wp.active');
-  try { wl && wl.release(); } catch (e) {}
+  clearSession();
   S.view = 'home'; toast('Workout saved'); render();
 }
 function stats(sets) {
@@ -554,7 +1302,7 @@ function stats(sets) {
 
 /* ---------- views ---------- */
 function syncBadge() {
-  if (STANDALONE) return `<span class="sync">Saved on this phone. Export now and then to back up</span>`;
+  if (STANDALONE) return `<span class="sync">Saved on this device</span>`;
   const m = {local:['','Saved on this device'], syncing:['','Connecting…'], synced:['ok','Synced to your Claude account'], offline:['warn','Offline: saved here, will sync later'], readonly:['warn','Saving to your account is not allowed here']}[S.sync];
   return `<span class="sync ${m[0]}">${m[1]}</span>`;
 }
@@ -572,8 +1320,6 @@ function suggestion() {
 function nudges() {
   if (!STANDALONE) return '';
   let h = '';
-  const last = LS.get('wp.lastExport', null), L = S.logs.filter(l => l.finishedAt), fresh = L.filter(l => !last || l.finishedAt > last);
-  if (fresh.length && (last ? Date.now() - new Date(last) > 7 * 864e5 : L.length >= 3)) h += `<p class="small mute" style="margin-bottom:12px">${fresh.length} workout${fresh.length === 1 ? '' : 's'} not backed up yet. <button class="link" style="min-height:44px;padding:0 6px;text-decoration:underline" data-act="export">Export now</button></p>`;
   let inst = false; try { inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone; } catch (e) {}
   if (!inst) h += `<p class="small mute" style="margin-bottom:12px">Add to Home Screen to use it offline: tap Share, then Add to Home Screen.</p>`;
   return h;
@@ -592,15 +1338,14 @@ function vHome() {
   };
   const A = S.active;
   return `<div class="head"><div class="spread"><h1>Workouts</h1>${syncBadge()}</div>
-    <nav style="display:flex;gap:12px;margin:18px 0" aria-label="Health">
-      <a class="btn alt" style="text-decoration:none" href="nutrition.html">Nutrition</a>
-      <a class="btn alt" style="text-decoration:none" href="nutrition.html#body">Body tracking</a>
-    </nav>
     <div class="seg" role="group" aria-label="Schedule">
       <button data-sched="holiday" aria-pressed="${S.schedule === 'holiday'}">Holiday · 6 days</button>
       <button data-sched="school" aria-pressed="${S.schedule === 'school'}">School · 4 days</button></div>
+    ${dailyDashboard({session:sug?sessById(sug.id):null,active:A,logsToday:S.logs.filter(l=>l.finishedAt&&l.date===localDate()),health:LS.get('wp.health.v1',null)})}
+    ${Checkin.home(P)}
+    ${weeklyVolume({logs:S.logs,plan:P,today:localDate(),previous:S.previous})}
+    ${WPBackup.html()}
     ${nudges()}
-    ${A ? `<div class="banner" style="${pvars(A.sessionId)}"><span class="plate" style="--s:48px"></span><div class="grow"><b>${esc(A.log.sessionName)} in progress</b><p class="small mute">Started ${new Date(A.log.startedAt).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</p></div><button class="btn sm" data-act="resume">Resume</button></div>` : ''}
     <div class="rack">${scheduled.map(card).join('')}</div>
     ${other.length ? `<p class="slabel">Not on the ${S.schedule} schedule</p><div class="rack" style="margin-top:8px">${other.map(card).join('')}</div>` : ''}</div>
     <div class="sect"><h2>How to train</h2><ul class="rules">${(P.rules || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
@@ -638,12 +1383,18 @@ function stepTitle(st) {
 function vPlay() {
   const A = S.active, st = cur(), s = sessById(A.sessionId);
   const done = Object.keys(A.entries).length, total = A.steps.filter(x => x.k !== 'rest' && x.k !== 'note').length;
-  const top = `<div class="ptop"><button class="icon" data-act="quit" aria-label="Finish or leave">✕</button>
+  const top = `<div class="ptop"><button class="icon" data-act="quit" aria-label="Finish, leave or discard">✕</button>
     <div class="ttl">${esc(s.name)}<span id="elapsed">0:00</span></div>
     <button class="icon" data-act="mute" aria-label="${S.mute ? 'Turn sound on' : 'Mute sound'}">${S.mute ? '🔇' : '🔔'}</button>
     <button class="icon" data-act="steps" aria-label="All steps">☰</button></div>
     <div class="prog"><i style="width:${Math.round(done / Math.max(total, 1) * 100)}%"></i></div>`;
   return top + `<div class="stage ${plate(A.sessionId)[1] === '#141518' ? 'light-plate' : ''}">${stage(st)}</div>`;
+}
+const trainingData=()=>LS.get('wp.training.v1',{increments:{},checks:{},symptoms:[]});
+window.refreshTraining=()=>render();
+function advice(st,training){
+  if(st.k!=='work'||st.set!==1||st.side==='R'||st.b.section==='warmup'||st.b.section==='cooldown'||S.active.entries[S.active.i])return null;
+  return progression({logs:S.logs,ex:st.ex,sets:st.sets,previous:S.previous,training,today:localDate()});
 }
 function stage(st) {
   const A = S.active, f = A.form || {}, T = S.timer;
@@ -673,7 +1424,8 @@ function stage(st) {
   const mains = blocksFor(sessById(A.sessionId), A.log.schedule).filter(b => (b.section || 'main') === 'main' && b.type !== 'note');
   const pos = mains.findIndex(b=>b.id===slot(st.b));
   const last = lastFor(ex.id), le = last && (last.sets.find(x => x.set === st.set && x.side === st.side) || last.sets[last.sets.length - 1]);
-  const topped = last && last.sets.length===st.sets*(ex.perSide?2:1) && t.type === 'reps' && (ex.load === 'weight' || ex.load === 'bodyweight-plus') && last.sets.every(x => x.reps != null && x.reps >= t.max);
+  const training=trainingData(), increment=training.increments[ex.id];
+  const suggestion=advice(st,training);
   const nx = A.steps[A.i + 1], restNext = nx && nx.k === 'rest' ? nx.secs : 0;
   const isLast = st.set === st.sets && st.side !== 'L';
   const head = `<p class="kicker">${sec}${pos >= 0 ? ` · exercise ${pos + 1} of ${mains.length}` : ''}${st.b.type === 'superset' ? ' · superset' : st.b.type === 'circuit' ? ' · circuit' : ''}${st.b.optional ? ' · optional' : ''}</p>
@@ -683,9 +1435,13 @@ function stage(st) {
     <p class="target">${esc(targetText(t, false))}${ex.toFailureLastSet && isLast ? ' · <b>to failure</b>' : ''}</p>
     ${ex.cue ? `<p class="cue">${esc(ex.cue)}</p>` : ''}${ex.tempo ? `<p class="note"><b>Tempo:</b> ${esc(ex.tempo)}</p>` : ''}
     ${ex.rampUpSets && st.set === 1 && st.side !== 'R' && !A.entries[A.i] ? `<p class="note">Do 2–3 lighter ramp-up sets first, then log your first working set.</p>` : ''}
-    ${topped && st.set === 1 ? `<p class="note"><b>Last session:</b> you reached ${t.max} reps on every set. Progress only if movement stayed comfortable and controlled.</p>` : ''}
+    ${suggestion?`<p class="note">${esc(suggestion.message)}</p>${suggestion.weight!=null?`<button class="btn sm alt" data-act="use-load">Use ${fmtN(suggestion.weight)} kg</button>`:''}`:''}
     ${le ? `<p class="last">Last time (${dateLabel(last.log.startedAt)}): <b>${esc(entryText(le))}</b></p>` : ''}`;
-  const tail = `<div class="minor"><button class="link" data-act="back">‹ Back</button><button class="link" data-act="skipset">Skip set</button><button class="link" data-act="skipex">Skip ${st.b.type === 'exercise' ? 'exercise' : st.b.type}</button></div>
+  const tail = `${Checkin.movement(ex)}
+    ${t.type==='reps'&&['weight','bodyweight-plus'].includes(ex.load)?`<details><summary>Weight increment · ${increment?fmtN(increment)+' kg':'choose for suggestions'}</summary>
+    <div><label>Smallest available increase (kg)<input style="width:100%;padding:10px;font-size:16px" id="increment" type="number" inputmode="decimal" step="0.01" min="0.01" max="100" value="${fmtN(increment)}"></label>
+    <button class="btn sm alt" data-act="save-increment">Save for this movement</button></div></details>`:''}
+    <div class="minor"><button class="link" data-act="back">‹ Back</button><button class="link" data-act="skipset">Skip set</button><button class="link" data-act="skipex">Skip ${st.b.type === 'exercise' ? 'exercise' : st.b.type}</button></div>
     ${ex.notes ? `<details><summary>Notes</summary><div><p>${esc(ex.notes)}</p></div></details>` : ''}`;
   const pain = ex.logPain && isLast ? `<div class="grp"><p>Pain during this exercise (0–10). Stop for pain, pinching or instability.</p><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v => `<button class="chip" data-set="pain" data-v="${v}" aria-pressed="${f.pain === v}">${v}</button>`).join('')}</div></div>` : '';
   if (t.type === 'seconds' || t.type === 'max-seconds') {
@@ -699,7 +1455,7 @@ function stage(st) {
       + `<button class="link" data-act="done">Log without timer</button>` + tail;
   }
   const weighted = ex.load === 'weight' || ex.load === 'bodyweight-plus';
-  const fields = [weighted ? stepper('w', ex.load === 'bodyweight-plus' ? 'added kg' : 'kg', 2.5, f.w) : '',
+  const fields = [weighted ? stepper('w', ex.load === 'bodyweight-plus' ? 'added kg' : 'kg', increment||2.5, f.w) : '',
     t.type === 'meters' ? stepper('m', 'metres', 5, f.m) : stepper('r', t.type === 'updown' ? 'trips' : 'reps', 1, f.r)].filter(Boolean);
   const rir = t.type === 'reps' ? `<div class="grp"><p>Reps left in the tank (optional)</p><div class="chips">${[0,1,2,3,4].map(v => `<button class="chip" data-set="rir" data-v="${v}" aria-pressed="${f.rir === v}">${v === 4 ? '4+' : v}</button>`).join('')}</div></div>` : '';
   return head + `<div class="inputs ${fields.length === 1 ? 'one' : ''}">${fields.join('')}</div>` + rir + pain
@@ -739,7 +1495,7 @@ function vSheet() {
     body = `<h3>All steps</h3>` + A.steps.map((st, i) => st.k === 'rest' ? '' : `<button class="steprow ${i === A.i ? 'cur' : ''} ${A.entries[i] ? 'done' : ''}" data-jump="${i}"><span class="s">${A.entries[i] ? (A.entries[i].skipped ? '–' : '✓') : i === A.i ? '•' : ''}</span><span>${esc(stepTitle(st))}</span></button>`).join('') + `<button class="btn alt" data-act="close">Close</button>`;
   } else if (S.sheet.type === 'quit') {
     body = `<h3>Leave this workout?</h3><p class="mute">Your sets so far are kept on this device, so you can resume later.</p>
-      <button class="btn" data-act="tofinish">Finish and save now</button><button class="btn alt" data-act="leave">Leave, resume later</button><button class="btn alt" data-act="close">Keep going</button>`;
+      <button class="btn" data-act="tofinish">Finish and save now</button><button class="btn alt" data-act="leave">Leave, resume later</button><button class="btn alt" style="color:light-dark(#ab241a,#ff998e)" data-act="discard">Stop &amp; Discard</button><button class="btn alt" data-act="close">Keep going</button>`;
   } else if (S.sheet.type === 'confirm') {
     body = `<h3>${esc(S.sheet.title)}</h3><p class="mute">${esc(S.sheet.text)}</p><button class="btn" style="--pc:#b3261e;--pt:#fff" data-act="confirm">${esc(S.sheet.ok)}</button><button class="btn alt" data-act="close">Cancel</button>`;
   } else if (S.sheet.type === 'export') {
@@ -769,6 +1525,8 @@ function toast(m) { S.toast = m; clearTimeout(toastT); toastT = setTimeout(() =>
 
 /* ---------- events ---------- */
 function onInput(e) {
+  if(e.target.id==='notes' && S.active){S.active.log.notes=e.target.value;draft();return;}
+
   const k = e.target.dataset && e.target.dataset.k;
   if (k && S.active) { S.active.form[k] = num(e.target.value); if (k === 'secs') { const b = app.querySelector('[data-act=hold-start]'); if (b && cur().ex.target.type === 'seconds') b.textContent = `Start ${fmtN(S.active.form.secs)} s hold`; } }
 }
@@ -796,6 +1554,19 @@ async function onClick(e) {
   if (d.jump) { S.sheet = null; A.i = Number(d.jump); return enter(); }
   if (d.del) { S.sheet = {type:'confirm', title:'Delete this workout?', text:'It will be removed from your history and your account. This cannot be undone.', ok:'Delete', run:() => { deleteLog(d.del); toast('Deleted'); }}; return render(); }
   switch (d.act) {
+    case 'use-load': {
+      const offer=advice(cur(),trainingData());
+      if(offer?.weight!=null)A.form.w=offer.weight;
+      return render();
+    }
+    case 'save-increment': {
+      const input=$('#increment'),data=trainingData(),id=cur().ex.id;
+      if(!input.reportValidity())return;
+      if(input.value==='')delete data.increments[id];else data.increments[id]=input.valueAsNumber;
+      try{localStorage.setItem('wp.training.v1',JSON.stringify(data));toast('Weight increment saved');}
+      catch{toast('Unable to save the increment');}
+      return render();
+    }
     case 'start': return start(S.sel);
     case 'resume': S.view = 'play'; unlockAudio(); wake(); if (A.i >= A.steps.length) A.i = A.steps.length - 1; return enter();
     case 'done': return commit();
@@ -814,11 +1585,11 @@ async function onClick(e) {
     case 'cardio-stop': { const T = S.timer; S.timer = null; return commit({seconds: T ? Math.round((Date.now() - T.startAt) / 1000) : null}); }
     case 'mute': S.mute = !S.mute; LS.set('wp.mute', S.mute); return render();
     case 'steps': S.sheet = {type:'steps'}; return render();
-    case 'quit': S.sheet = {type:'quit'}; return render();
-    case 'leave': S.sheet = null; S.timer = null; S.view = 'home'; draft(); return render();
-    case 'tofinish': S.sheet = null; S.timer = null; S.view = 'done'; draft(); return render();
+    case 'quit': if(S.timer)S.timer.pausedAt=Date.now(); S.sheet = {type:'quit'}; return render();
+    case 'leave': S.sheet = null; releaseSession(); S.view = 'home'; draft(); return render();
+    case 'tofinish': S.sheet = null; releaseSession(); S.view = 'done'; draft(); return render();
     case 'save': return finish();
-    case 'discard': S.sheet = {type:'confirm', title:'Discard this workout?', text:'Nothing from this session will be saved.', ok:'Discard', run:() => { S.active = null; S.timer = null; LS.del('wp.active'); S.view = 'home'; }}; return render();
+    case 'discard': confirmDiscard(A);return render();
     case 'export': S.sheet = {type:'export'}; return render();
     case 'import': return $('#imp').click();
     case 'download': {
@@ -829,14 +1600,15 @@ async function onClick(e) {
     }
     case 'copy': try { await navigator.clipboard.writeText(S.sheet.json); markExported(); toast('Copied. Paste it into a .json file in Workout Logs.'); } catch (err) { toast('Copy was blocked. Select the text below instead.'); } return render();
     case 'confirm': { const run = S.sheet.run; S.sheet = null; run(); return render(); }
-    case 'veil': if (e.target === t) { S.sheet = null; render(); } return;
-    case 'close': S.sheet = null; return render();
+    case 'veil': if (e.target === t) { resumeTimer(); S.sheet = null; render(); } return;
+    case 'close': resumeTimer(); S.sheet = null; return render();
   }
 }
 document.addEventListener('click', onClick);
 $('#imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { importLogs(await f.text()); } catch (err) { toast('Could not read that file'); render(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { resumeTimer(); S.sheet = null; render(); } });
 
+window.addEventListener('pageshow',e=>{if(e.persisted&&S.view==='home')render()});
 /* ---------- boot ---------- */
 fetch('plan.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(p => {
   S.plan=p; S.previous=new Map();

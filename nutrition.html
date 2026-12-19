@@ -81,6 +81,98 @@ window.wpFoods=[{"id":"u11003","category":"veg","en":"Amaranth leaves, raw","zh"
 
 </script>
 <script>
+// Repeats preserve the full serving and the lineage of the source entry.
+(() => {
+ const baseOf=(entry,nutrients)=>{
+   if(entry.full)return entry.full
+   const percent=entry.percent>0&&entry.percent<=100?entry.percent:100
+   return Object.fromEntries(nutrients.map(k=>[k,entry[k]==null?null:entry[k]*100/percent]))
+ }
+ const lineage=(entry,date)=>entry.repeatedFrom||{date,id:entry.id}
+ const sameLineage=(a,b)=>a.date===b.date&&a.id===b.id
+
+ if(typeof module!=='undefined')module.exports={baseOf,lineage,sameLineage}
+ if(typeof document==='undefined')return
+
+ window.repeatMealsHTML=()=>`<section><div class="row"><h2>Repeat meals</h2><button data-repeat-meals>${db.days[offset(day,-1)]?.length?'Repeat yesterday or earlier':'Choose a past meal'}</button></div></section>`
+
+ function open(){
+   const destination=day
+   const yesterday=offset(destination,-1)
+   const dates=Object.keys(db.days).filter(d=>d<destination&&db.days[d]?.length).sort().reverse()
+   if(!dates.length){toast('Log a meal on an earlier date first');return}
+   show('Repeat meals',`<form id="repeatMeals"><p>Copy meals to ${fmt(destination)}. Review the portions before adding.</p>
+     <div class="grid"><label>From date<select name="source">${dates.map(d=>`<option value="${esc(d)}">${d===yesterday?'Yesterday · ':''}${esc(d)}</option>`).join('')}</select></label>
+     <label>Repeat<select name="meal"></select></label></div><div id="repeatPreview"></div>
+     <button class="primary">Add to ${fmt(destination)}</button></form>`)
+   const form=$('#repeatMeals'),source=form.elements.source,meal=form.elements.meal,preview=$('#repeatPreview')
+   const submit=form.querySelector('[type="submit"], .primary')
+   let candidates=[]
+   const alreadyAdded=(entry,sourceDate)=> (db.days[destination]||[]).some(existing=>
+     sameLineage(lineage(existing,destination),lineage(entry,sourceDate)))
+   function renderPreview(){
+     const sourceDate=source.value
+     const entries=db.days[sourceDate].filter(entry=>!meal.value||entry.meal===meal.value)
+     // A previously repeated meal can itself be the source. Its original entry remains the deduplication key.
+     candidates=[]
+     for(const entry of entries){
+       const origin=lineage(entry,sourceDate)
+       if(alreadyAdded(entry,sourceDate)||candidates.some(candidate=>sameLineage(candidate.origin,origin)))continue
+       candidates.push({entry,origin,full:baseOf(entry,keys)})
+     }
+     submit.disabled=!candidates.length
+     preview.innerHTML=(entries.length>candidates.length?'<p>Previously copied entries and duplicate copies are skipped.</p>':'')+
+       candidates.map(({entry},i)=>`<div class="card"><strong>${esc(entry.name)}</strong><small>${esc(entry.meal)}${entry.description?' · '+esc(entry.description):''}</small>
+       ${portionControl('repeatPercent'+i,entry.percent>0&&entry.percent<=100?entry.percent:100)}</div>`).join('')
+     candidates.forEach((candidate,i)=>{
+       candidate.input=$('#repeatPercent'+i)
+       bindPortion(candidate.input,(percent,output)=>{
+         if(!percent)return
+         const v=portionTotals(candidate.full,percent)
+         output.textContent=`${v.kcal} kcal · ${v.p??'–'} g protein · ${v.c??'–'} g carbs · ${v.f??'–'} g fat · ${v.fiber??'–'} g fiber`
+       })
+     })
+   }
+   source.onchange=()=>{
+     meal.innerHTML='<option value="">All meals</option>'+meals.filter(m=>db.days[source.value].some(x=>x.meal===m))
+       .map(m=>`<option>${m}</option>`).join('')
+     renderPreview()
+   }
+   meal.onchange=renderPreview
+   source.onchange()
+   form.onsubmit=e=>{
+     e.preventDefault()
+     if(day!==destination||stored!==localStorage.getItem(storage)){location.reload();return}
+     const added=candidates.filter(({entry})=>!alreadyAdded(entry,source.value)).map(({entry,origin,full,input})=>{
+       const percent=input.valueAsNumber
+       const copy={...entry,...portionTotals(full,percent),full,percent,id:uid(),repeatedFrom:origin}
+       delete copy.photoId
+       return copy
+     })
+     if(!added.length)return
+     const next={...db,days:{...db.days,[destination]:[...(db.days[destination]||[]),...added]},done:{...db.done}}
+     delete next.done[destination]
+     try{
+       const serialized=JSON.stringify(next)
+       localStorage.setItem(storage,serialized)
+       stored=serialized
+       db=next
+     }catch{
+       toast('Could not save repeated meals')
+       return
+     }
+     modal.close()
+     render()
+     toast(`Added ${added.length} ${added.length===1?'entry':'entries'} · ${fmt(destination)}`)
+   }
+ }
+ document.addEventListener('click',e=>{
+   if(e.target.closest('[data-repeat-meals]'))open()
+ })
+})()
+
+</script>
+<script>
 // Offline food catalogue. USDA and calculated entries store values per 100 g.
 // Personal recipes and labels keep values per saved serving, including nulls.
 const FoodLibrary=(()=>{
@@ -95,12 +187,12 @@ const FoodLibrary=(()=>{
  const fmtNum=n=>Number(n.toFixed(2))
  function scale(food,amount,grams,oil,share){
    const units=amount*grams/food.size*share
-   const adjustment=units*food.oil*(oil-1)
+   const adjustment=units*food.oil*(oil-(food.savedOil??1))
    return food.values.map((n,i)=>n===null?null:Math.max(0,Number((n*units*(food.personal?1:food.size/100)+adjustment*[8.84,0,0,1,0][i]).toFixed(i?1:0))))
  }
- function remember(name,values,portion,size=1,measure='serving',origin='Personal recipe'){
+ function remember(name,values,portion,size=1,measure='serving',origin='Personal recipe',preferences={}){
    const id='mine'+uid()
-   ;(db.personalFoods??=[]).unshift({id,en:name,zh:'',py:'',aliases:'',values,personal:true,oil:0,size,unit:'serving',measure,about:portion,origin})
+   ;(db.personalFoods??=[]).unshift({id,en:name,zh:'',py:'',aliases:'',values,personal:true,oil:0,size,unit:'serving',measure,about:portion,origin,...preferences})
    ;(db.foodStars??=[]).unshift(id)
    return id
  }
@@ -131,8 +223,8 @@ const FoodLibrary=(()=>{
      modal.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter))
      $('#libCount').textContent=found.length?found.length+' results · tap a food to adjust':'No matches. Try All, or log manually.'
      list.innerHTML=found.slice(0,limit).map(x=>{
-       const kcal=scale(x,1,x.size,1,1)[0]
-       return `<div class="row libRow"><button class="libPick" data-food="${esc(x.id)}">${esc(x.en)}<small>${esc(x.zh)} · ${x.personal?esc(x.origin):x.about?'Recipe estimate':'USDA'} · ${kcal} kcal / ${esc(x.unit)}</small></button>
+       const kcal=scale(x,1,x.size,x.savedOil??1,1)[0]
+       return `<div class="row libRow"><button class="libPick" data-food="${esc(x.id)}">${esc(x.en)}<small>${esc(x.zh)} · ${x.personal?esc(x.restaurant||x.origin):x.about?'Recipe estimate':'USDA'} · ${kcal} kcal / ${esc(x.unit)}</small></button>
         <button data-star="${esc(x.id)}" aria-label="Favourite ${esc(x.en)}" aria-pressed="${favourites().includes(x.id)}">${favourites().includes(x.id)?'★':'☆'}</button></div>`
      }).join('')+(found.length>limit?'<button data-more>Show more</button>':'')
    }
@@ -158,6 +250,7 @@ const FoodLibrary=(()=>{
  function portion(x,meal,date,back){
    const recipe=!x.personal&&!!x.about
    const measure=x.measure==='ml'?'mL':x.measure
+   const oilLabel=x.personal?'Added oil per saved serving':`Added oil per medium ${x.unit}`
    const units=[[x.unit,x.size]]
    if(measure==='g')units.push(['g',1],['两',50],['斤',500])
    if(measure==='mL')units.push(['mL',1])
@@ -165,30 +258,33 @@ const FoodLibrary=(()=>{
    show(esc(x.en),`<form id="portion">
    <small>${esc(x.zh)} · ${esc(date)} · ${esc(meal)}</small>
    <p>${esc(base)}. ${recipe?esc(x.about):''} ${measure==='mL'&&!x.personal?'Assumes 1 g per mL.':''}</p>
-   ${x.personal?`<small>${esc(x.origin)} · saved locally</small>`:`<details><summary>${recipe?'Recipe estimate · ingredient weights':'USDA · source per 100 g'}</summary>
+   ${x.personal?`<small>${[x.origin,x.restaurant].filter(Boolean).map(esc).join(' · ')} · saved locally</small>`:`<details><summary>${recipe?'Recipe estimate · ingredient weights':'USDA · source per 100 g'}</summary>
    <small>${recipe?'Approximate weights and ingredient substitutes. Liquids, cooking loss and restaurant recipes vary.':'Serving sizes are estimates.'}</small>
    ${x.refs.map(([id,name,w])=>`<p>${w?w+' g · ':''}${esc(name)}<br><a target="_blank" rel="noreferrer" href="https://fdc.nal.usda.gov/food-details/${id}/nutrients">USDA FDC ${id} ↗</a></p>`).join('')}
    <small>USDA FoodData Central · SR Legacy · CC0</small></details>`}
    <div class="grid"><label>Amount<input id="libAmount" type="number" step="any" min=".001" max="10000" required value="1"></label>
    <label>Unit<select id="libUnit">${units.map(([n,v],i)=>`<option value="${i}">${n}${i>1?' · '+v+' g':''}</option>`).join('')}</select></label></div>
    ${recipe?`<label>Portion size<select id="libSize"><option value="0.75">小份 · 75%</option><option selected value="1">中份 · 100%</option><option value="1.25">大份 · 125%</option></select></label>`:''}
-   ${x.oil?`<label>Added oil per medium ${x.unit}<select id="libOil"><option value="0.5">少油 · ${x.oil/2} g</option><option selected value="1">Standard oil · ${x.oil} g</option><option value="1.5">Extra oil · ${x.oil*1.5} g</option></select></label>`:''}
+   ${x.oil?`<label>${oilLabel}<select id="libOil">${[[0.5,'少油'],[1,'Standard oil'],[1.5,'Extra oil']].map(([value,label])=>`<option value="${value}" ${value===(x.savedOil??1)?'selected':''}>${label} · ${fmtNum(x.oil*value)} g</option>`).join('')}</select></label>`:''}
    <label>My share<select id="libShare"><option value="1">All</option><option value="0.75">¾</option><option value="0.5">½</option><option value="0.3333333333333333">⅓</option><option value="0.25">¼</option><option value="0.2">⅕</option><option value="0.16666666666666666">⅙</option></select></label>
    <h3 id="libTotal" aria-live="polite"></h3>
    <p>Check totals for your share. Changing the portion recalculates these fields. Leave unknowns blank.</p>
    <div class="grid">${keys.map((k,i)=>`<label>${names[i]}${i?' (g)':''}<input name="${k}" type="number" min="0" max="9999" step="any" placeholder="Unknown" ${i?'':'required'}></label>`).join('')}</div>
    <label>Food or restaurant name<input id="libName" required maxlength="160" value="${esc(x.en)}"></label>
+   <label>Restaurant (optional)<input id="libRestaurant" maxlength="120" value="${esc(x.restaurant||'')}"></label>
    <label><input type="checkbox" id="libRemember" style="display:inline;width:auto"> Save my version in Favourites</label>
    <button class="primary" style="position:sticky;bottom:0">Add to ${meal}</button><button type="button" id="libBack">Back to search</button></form>`)
    const form=$('#portion'),amount=$('#libAmount'),unit=$('#libUnit'),size=$('#libSize'),share=$('#libShare'),oil=$('#libOil')
    let quantity,description
+   const restaurant=$('#libRestaurant'),rememberBox=$('#libRemember')
+   restaurant.oninput=()=>{if(restaurant.value.trim())rememberBox.checked=true}
    function update(){
      if(size)size.disabled=unit.value!=='0'
      const value=+amount.value*(size&&!size.disabled?+size.value:1)
      const [u,w]=units[unit.value]
      quantity=value*w*Number(share.value)
      const values=scale(x,value,w,+(oil?.value||1),+share.value)
-     description=fmtNum(quantity)+' '+measure+(oil?' · '+oil.selectedOptions[0].text.split(' · ')[0]:'')
+     description=fmtNum(measure==='serving'?quantity/x.size:quantity)+' '+measure+(oil?' · '+oil.selectedOptions[0].text.split(' · ')[0]:'')
      $('#libTotal').textContent='Your share · '+description
      keys.forEach((k,i)=>form.elements[k].value=values[i]??'')
    }
@@ -200,8 +296,12 @@ const FoodLibrary=(()=>{
      const name=$('#libName').value.trim()
      if(!name||day!==date||quantity<=0){alert('Check the food name, date and serving amount.');return}
      const values=keys.map(k=>form.elements[k].value===''?null:+form.elements[k].value)
-     const foodId=$('#libRemember').checked?remember(name,values,description,quantity,x.measure):x.id
-     items().push({name,meal,foodId,description,id:uid(),...Object.fromEntries(keys.map((k,i)=>[k,values[i]]))})
+     const venue=restaurant.value.trim()
+     const foodId=rememberBox.checked?remember(name,values,description,quantity,x.measure,
+       venue?'Personal restaurant dish':x.origin||'Personal recipe',{
+         restaurant:venue,aliases:venue,oil:x.oil*quantity/x.size,savedOil:Number(oil?.value??1)
+       }):x.id
+     items().push({name,meal,foodId,description:[venue,description].filter(Boolean).join(' · '),id:uid(),...Object.fromEntries(keys.map((k,i)=>[k,values[i]]))})
      delete db.done[day];save('Added to '+meal+' · '+fmt(day))
    }
  }
@@ -652,7 +752,7 @@ function render(){
  const headings={diary:'Nutrition diary',week:'My week',body:'Body tracking',review:'Calorie review'}
  screenEl.innerHTML=`<header><a href="index.html">‹ Workouts</a><button data-goals>Targets ↗</button></header>
  <h1>${headings[view]}</h1><nav>${Object.entries(tabs).map(([v,title])=>`<button data-view="${v}" class="${view===v?'on':''}">${title}</button>`).join('')}</nav>
- ${view==='body'?bodyView():view==='week'?week():view==='review'?adaptive():calendar()+summary()+'<button class="findFood" data-library><span>Xi’an · 600 foods</span>＋ Search foods</button>'+(window.scanButtons?scanButtons():'')+pantry()+log()+adaptive()}
+ ${view==='body'?bodyView():view==='week'?week():view==='review'?adaptive():calendar()+summary()+'<button class="findFood" data-library><span>Xi’an · 600 foods</span>＋ Search foods</button>'+(window.scanButtons?scanButtons():'')+pantry()+repeatMealsHTML()+log()+adaptive()}
  <hr style="border:0;border-top:1px solid #ded5c9;margin-top:28px"><small>Diary stored in this browser. Scheduled photos go to iCloud for Codex review. Only live scans use the scan server. Workout backups are separate.</small><button data-disconnect>Forget scan server &amp; access code</button><br><button data-export>Export nutrition & measurements</button>`
  quickPortion()
 }

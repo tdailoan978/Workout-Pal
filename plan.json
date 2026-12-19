@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "source": "Workouts.md",
   "defaults": {
     "restCompound": 120,
@@ -8,35 +8,31 @@
     "transition": 5
   },
   "rules": [
-    "Stop 1-3 reps short of failure (1-3 RIR); isolation closer to failure.",
-    "When you hit the top of the rep range on every set, add weight next time.",
+    "Keep 1–3 reps in reserve. Use moderate resistance and steady form.",
+    "Progress only after every set feels controlled and comfortable at the top of the range.",
     "\"3 s down\" means lower for 3 seconds.",
     "Rest 2 min on heavy lifts, 60-90 s on accessories. In a superset, rest only after each round.",
     "SS = superset: alternate the two exercises.",
-    "No straps on rows, pulldowns or pull-ups; deadlifts last heavy set only.",
+    "For grip work, use manageable loads and stop before posture changes.",
     "Deload every 6-8 weeks: about half the sets, lighter weights."
   ],
   "jointRules": [
     {
-      "title": "Left hip",
+      "title": "Hip comfort",
       "points": [
-        "Shoulder-width stance or narrower; avoid wide squats, sumo and deep hinges.",
-        "If it pinches, stop the range there. Don't push through."
+        "Use a comfortable stance around hip width. Stop before pinching. Keep hinges short and light."
       ]
     },
     {
-      "title": "Left shoulder",
+      "title": "Shoulder control",
       "points": [
-        "Avoid heavy rear-delt raises, upright rows, behind-neck and heavy overhead barbell pressing.",
-        "Use landmine presses and cables instead.",
-        "Don't stretch it hard: it needs stability, not flexibility."
+        "Use supported positions and comfortable grips. Avoid forced stretches. Stop for instability or pain."
       ]
     },
     {
-      "title": "Tendon pain rule",
+      "title": "Range and load",
       "points": [
-        "Pain up to 3/10 is OK if it's gone by the next morning.",
-        "Worse than 3/10 or still there next day: reduce weight or range for a week."
+        "Keep the trunk stable. Skip movements that hurt. Seek qualified advice for recurring symptoms."
       ]
     }
   ],
@@ -58,15 +54,40 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Warm-up cardio",
+          "name": "Bike",
           "minutes": [
             5,
             5
           ],
-          "cue": "Easy pace, just get warm",
-          "choices": [
-            "Bike",
-            "Incline walk"
+          "cue": "Pedal smoothly at an easy, conversational effort.",
+          "choices": [],
+          "previous": [
+            "Cycling"
+          ],
+          "variants": [
+            {
+              "id": "lower-a-warmup-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "lower-a-warmup-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "lower-a-warmup-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "lower-a-warmup-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -115,14 +136,63 @@
           "load": "weight",
           "rest": 120,
           "rampUpSets": true,
-          "tempo": "2 s squeeze at the top",
-          "cue": "Chin tucked, squeeze hard at the top",
+          "tempo": "2 s squeeze",
+          "cue": "Pad the bar, keep ribs down and use a manageable load.",
           "notes": "",
           "tags": [
             "glutes"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Barbell hip thrust",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "cue": "Pad the bar, keep ribs down and use a manageable load.",
+              "notes": "",
+              "tempo": "2 s squeeze",
+              "id": "lower-a-hip-thrust--barbell-hip-thrust",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Dumbbell hip thrust",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Support the upper back and lift without arching.",
+              "notes": "",
+              "tempo": "2 s squeeze",
+              "id": "lower-a-hip-thrust--dumbbell-hip-thrust",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Floor glute bridge",
+              "load": "bodyweight-plus",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 12,
+                "max": 15
+              },
+              "cue": "Keep ribs down and stop at a straight hip line.",
+              "notes": "",
+              "tempo": "2 s squeeze",
+              "id": "lower-a-hip-thrust--floor-glute-bridge",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-a-squat",
@@ -131,10 +201,7 @@
           "schedule": "both",
           "optional": false,
           "name": "Hack squat",
-          "choices": [
-            "Hack squat",
-            "Heel-elevated goblet squat"
-          ],
+          "choices": [],
           "sets": 3,
           "target": {
             "type": "reps",
@@ -146,13 +213,62 @@
           "rest": 120,
           "rampUpSets": false,
           "tempo": "3 s down",
-          "cue": "Narrow stance, control down, pain-free depth",
-          "notes": "Narrow stance; depth only as far as it's pain-free.",
+          "cue": "Use light to moderate resistance and a comfortable narrow stance.",
+          "notes": "",
           "tags": [
             "quads"
           ],
           "toFailureLastSet": false,
-          "logPain": true
+          "logPain": true,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Hack squat",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "cue": "Use light to moderate resistance and a comfortable narrow stance.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-a-squat--hack-squat",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Heel-elevated goblet squat",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "cue": "Use a stable heel wedge. Keep the load light and depth comfortable.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-a-squat--heel-elevated-goblet-squat",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Leg press",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Keep your pelvis against the pad. Stop before any hip pinch.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-a-squat--leg-press",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-a-bulgarian-split-squat",
@@ -160,7 +276,7 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Bulgarian split squat",
+          "name": "Stationary split squat",
           "choices": [],
           "sets": 2,
           "target": {
@@ -169,18 +285,67 @@
             "max": 12
           },
           "perSide": true,
-          "load": "weight",
+          "load": "bodyweight-plus",
           "rest": 90,
           "rampUpSets": false,
           "tempo": "3 s down",
-          "cue": "Lean slightly forward to load the glutes",
-          "notes": "Lean slightly forward for glutes.",
+          "cue": "Keep both feet on the floor. Hold a support if needed.",
+          "notes": "",
           "tags": [
             "glutes",
             "quads"
           ],
           "toFailureLastSet": false,
-          "logPain": true
+          "logPain": true,
+          "oldPerSide": true,
+          "oldSets": 2,
+          "variants": [
+            {
+              "name": "Stationary split squat",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "cue": "Keep both feet on the floor. Hold a support if needed.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-a-bulgarian-split-squat--stationary-split-squat",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Reverse lunge",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 10
+              },
+              "cue": "Step back under control. Stay within a pinch-free range.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-a-bulgarian-split-squat--reverse-lunge",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Supported split squat hold",
+              "load": "bodyweight",
+              "perSide": true,
+              "target": {
+                "type": "seconds",
+                "min": 20,
+                "max": 30
+              },
+              "cue": "Hold a rail and pause above the point of any discomfort.",
+              "notes": "",
+              "tempo": null,
+              "id": "lower-a-bulgarian-split-squat--supported-split-squat-hold",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-a-abduction-calf-superset",
@@ -193,29 +358,81 @@
           "exercises": [
             {
               "id": "lower-a-hip-abduction",
-              "name": "Hip abduction machine",
-              "choices": [
-                "Hip abduction machine",
-                "Cable abduction"
-              ],
+              "name": "Standing cable abduction",
+              "choices": [],
               "sets": 3,
               "target": {
                 "type": "reps",
                 "min": 12,
-                "max": 20
+                "max": 18
               },
-              "perSide": false,
+              "perSide": true,
               "load": "weight",
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Last set to failure",
-              "notes": "Last set to failure.",
+              "cue": "Hold a support. Keep the pelvis level and use a small arc.",
+              "notes": "",
               "tags": [
                 "glutes"
               ],
-              "toFailureLastSet": true,
-              "logPain": false
+              "toFailureLastSet": false,
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "previous": [
+                "Cable abduction"
+              ],
+              "variants": [
+                {
+                  "name": "Standing cable abduction",
+                  "load": "weight",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 12,
+                    "max": 18
+                  },
+                  "cue": "Hold a support. Keep the pelvis level and use a small arc.",
+                  "notes": "",
+                  "tempo": null,
+                  "id": "lower-a-hip-abduction--standing-cable-abduction",
+                  "toFailureLastSet": false,
+                  "previous": [
+                    "Cable abduction"
+                  ]
+                },
+                {
+                  "name": "Side-lying hip abduction",
+                  "load": "bodyweight",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 12,
+                    "max": 20
+                  },
+                  "cue": "Keep the top foot facing forward. Avoid rolling back.",
+                  "notes": "",
+                  "tempo": null,
+                  "id": "lower-a-hip-abduction--side-lying-hip-abduction",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Seated band abduction",
+                  "load": "band",
+                  "perSide": false,
+                  "target": {
+                    "type": "reps",
+                    "min": 15,
+                    "max": 20
+                  },
+                  "cue": "Open the knees gently without forcing a wide position.",
+                  "notes": "",
+                  "tempo": null,
+                  "id": "lower-a-hip-abduction--seated-band-abduction",
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "lower-a-standing-calf-raise",
@@ -224,22 +441,71 @@
               "sets": 3,
               "target": {
                 "type": "reps",
-                "min": 8,
-                "max": 12
+                "min": 10,
+                "max": 15
               },
               "perSide": false,
-              "load": "weight",
+              "load": "bodyweight-plus",
               "rest": 60,
               "rampUpSets": false,
-              "tempo": "3 s down, 2 s pause in the bottom stretch, 1 s up",
-              "cue": "Slow down, pause deep in the stretch",
-              "notes": "Tendon focus.",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "cue": "Stand tall on level ground. Avoid bouncing.",
+              "notes": "",
               "tags": [
                 "tendon",
                 "calves"
               ],
               "toFailureLastSet": false,
-              "logPain": true
+              "logPain": true,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "name": "Standing calf raise",
+                  "load": "bodyweight-plus",
+                  "perSide": false,
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 15
+                  },
+                  "cue": "Stand tall on level ground. Avoid bouncing.",
+                  "notes": "",
+                  "tempo": "3 s down, pause comfortably, 1 s up",
+                  "id": "lower-a-standing-calf-raise--standing-calf-raise",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Leg press calf raise",
+                  "load": "weight",
+                  "perSide": false,
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 15
+                  },
+                  "cue": "Use only a secure foot position and keep knees soft.",
+                  "notes": "",
+                  "tempo": "3 s down, pause comfortably, 1 s up",
+                  "id": "lower-a-standing-calf-raise--leg-press-calf-raise",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Supported single-leg calf raise",
+                  "load": "bodyweight-plus",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 15
+                  },
+                  "cue": "Use the floor and steady yourself with a hand.",
+                  "notes": "",
+                  "tempo": "3 s down, pause comfortably, 1 s up",
+                  "id": "lower-a-standing-calf-raise--supported-single-leg-calf-raise",
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -253,8 +519,8 @@
           "rest": 60,
           "exercises": [
             {
-              "id": "lower-a-hanging-knee-raise",
-              "name": "Hanging knee raise to leg raise",
+              "id": "lower-a-pelvic-curl",
+              "name": "Mat reverse crunch",
               "choices": [],
               "sets": 3,
               "target": {
@@ -267,14 +533,63 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Curl your pelvis up",
-              "notes": "Curl your pelvis up; doubles as grip work.",
+              "cue": "Exhale and gently curl your pelvis off the mat before lowering slowly.",
+              "notes": "",
               "tags": [
                 "abs",
                 "grip"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "lower-a-pelvic-curl--mat-reverse-crunch",
+                  "name": "Mat reverse crunch",
+                  "cue": "Exhale and gently curl your pelvis off the mat before lowering slowly.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 15
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-a-pelvic-curl--bench-supported-reverse-crunch",
+                  "name": "Bench-supported reverse crunch",
+                  "cue": "Hold the bench beside your hips and curl your pelvis without swinging.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 15
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-a-pelvic-curl--captain-s-chair-knee-raise-with-pelvic-curl",
+                  "name": "Captain’s-chair knee raise with pelvic curl",
+                  "cue": "Support yourself on the pads and curl your pelvis gently at the top.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 15
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "lower-a-farmers-carry",
@@ -291,13 +606,62 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Heavy, walk tall",
-              "notes": "Heavy; walk tall.",
+              "cue": "Walk with a dumbbell in each hand and keep your stride steady.",
+              "notes": "Keep the load moderate. Stop if you lean or lose posture.",
               "tags": [
                 "grip"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "lower-a-farmers-carry--farmer-s-carry",
+                  "name": "Farmer's carry",
+                  "cue": "Walk with a dumbbell in each hand and keep your stride steady.",
+                  "load": "weight",
+                  "target": {
+                    "type": "meters",
+                    "min": 30,
+                    "max": 40
+                  },
+                  "perSide": false,
+                  "notes": "Keep the load moderate. Stop if you lean or lose posture.",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-a-farmers-carry--suitcase-carry",
+                  "name": "Suitcase carry",
+                  "cue": "Walk with a light dumbbell on one side and keep shoulders level.",
+                  "load": "weight",
+                  "target": {
+                    "type": "meters",
+                    "min": 30,
+                    "max": 40
+                  },
+                  "perSide": true,
+                  "notes": "Keep the load moderate. Stop if you lean or lose posture.",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-a-farmers-carry--dumbbell-carry-march",
+                  "name": "Dumbbell carry march",
+                  "cue": "March in place with light dumbbells and keep your torso steady.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": false,
+                  "notes": "Keep the load moderate. Stop if you lean or lose posture.",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -307,15 +671,37 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Cardio",
+          "name": "Incline walk",
           "minutes": [
             20,
             30
           ],
-          "cue": "Easy, conversational pace",
-          "choices": [
-            "Incline walk",
-            "Bike"
+          "cue": "Choose a comfortable grade and walk at a conversational pace.",
+          "choices": [],
+          "variants": [
+            {
+              "id": "lower-a-finisher-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "lower-a-finisher-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "lower-a-finisher-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "lower-a-finisher-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -345,15 +731,40 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Warm-up cardio",
+          "name": "Bike",
           "minutes": [
             5,
             5
           ],
-          "cue": "Easy pace, just get warm",
-          "choices": [
-            "Bike",
-            "Incline walk"
+          "cue": "Pedal smoothly at an easy, conversational effort.",
+          "choices": [],
+          "previous": [
+            "Cycling"
+          ],
+          "variants": [
+            {
+              "id": "upper-a-warmup-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "upper-a-warmup-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "upper-a-warmup-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "upper-a-warmup-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -390,11 +801,8 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Pull-up",
-          "choices": [
-            "Pull-up",
-            "Lat pulldown"
-          ],
+          "name": "Neutral-grip lat pulldown",
+          "choices": [],
           "sets": 4,
           "target": {
             "type": "reps",
@@ -402,18 +810,67 @@
             "max": 10
           },
           "perSide": false,
-          "load": "bodyweight-plus",
+          "load": "weight",
           "rest": 120,
           "rampUpSets": true,
           "tempo": null,
-          "cue": "Double overhand, full hang at the bottom",
-          "notes": "Add weight once 10+ reps is easy. Double overhand, full hang at the bottom. No straps.",
+          "cue": "Pull toward your upper chest and return within a comfortable reach.",
+          "notes": "",
           "tags": [
             "back",
             "grip"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 4,
+          "variants": [
+            {
+              "id": "upper-a-pull-up--neutral-grip-lat-pulldown",
+              "name": "Neutral-grip lat pulldown",
+              "cue": "Pull toward your upper chest and return within a comfortable reach.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-a-pull-up--medium-grip-lat-pulldown",
+              "name": "Medium-grip lat pulldown",
+              "cue": "Keep ribs stacked and guide elbows down.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-a-pull-up--semi-supinated-lat-pulldown",
+              "name": "Semi-supinated lat pulldown",
+              "cue": "Use angled handles and keep wrists in line with forearms.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "upper-a-incline-db-press",
@@ -421,7 +878,7 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Incline dumbbell press",
+          "name": "Neutral-grip incline dumbbell press",
           "choices": [],
           "sets": 3,
           "target": {
@@ -434,13 +891,62 @@
           "rest": 120,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Controlled, chest maintenance",
-          "notes": "Chest maintenance.",
+          "cue": "Keep palms facing each other and lower to a comfortable depth.",
+          "notes": "",
           "tags": [
             "chest"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "upper-a-incline-db-press--neutral-grip-incline-dumbbell-press",
+              "name": "Neutral-grip incline dumbbell press",
+              "cue": "Keep palms facing each other and lower to a comfortable depth.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-a-incline-db-press--low-incline-dumbbell-squeeze-press",
+              "name": "Low-incline dumbbell squeeze press",
+              "cue": "Hold light dumbbells together and keep the range comfortable.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-a-incline-db-press--low-incline-cable-press",
+              "name": "Low-incline cable press",
+              "cue": "Use even cable tension and keep shoulders supported by the bench.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "upper-a-row-press-superset",
@@ -453,7 +959,7 @@
           "exercises": [
             {
               "id": "upper-a-chest-supported-row",
-              "name": "Chest-supported row",
+              "name": "Chest-supported dumbbell row",
               "choices": [],
               "sets": 3,
               "target": {
@@ -465,18 +971,67 @@
               "load": "weight",
               "rest": 90,
               "rampUpSets": false,
-              "tempo": "1 s squeeze",
-              "cue": "Squeeze shoulder blades for 1 s",
+              "tempo": null,
+              "cue": "Keep your chest on the bench and drive elbows back.",
               "notes": "",
               "tags": [
                 "back"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "upper-a-chest-supported-row--chest-supported-dumbbell-row",
+                  "name": "Chest-supported dumbbell row",
+                  "cue": "Keep your chest on the bench and drive elbows back.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-chest-supported-row--chest-supported-cable-row",
+                  "name": "Chest-supported cable row",
+                  "cue": "Set the cable near elbow height and keep your torso against the bench.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-chest-supported-row--seated-neutral-grip-cable-row",
+                  "name": "Seated neutral-grip cable row",
+                  "cue": "Keep your torso still and bring the handle toward your lower ribs.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "upper-a-landmine-press",
-              "name": "Half-kneeling landmine press",
+              "name": "Half-kneeling low-cable press",
               "choices": [],
               "sets": 3,
               "target": {
@@ -489,18 +1044,67 @@
               "rest": 90,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Smooth press, shoulder stays stable",
-              "notes": "Shoulder-friendly pressing.",
+              "cue": "Press forward and slightly up while keeping your pelvis steady.",
+              "notes": "",
               "tags": [
                 "shoulder"
               ],
               "toFailureLastSet": false,
-              "logPain": true
+              "logPain": true,
+              "oldPerSide": true,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "upper-a-landmine-press--half-kneeling-low-cable-press",
+                  "name": "Half-kneeling low-cable press",
+                  "cue": "Press forward and slightly up while keeping your pelvis steady.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 10
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-landmine-press--standing-split-stance-cable-press",
+                  "name": "Standing split-stance cable press",
+                  "cue": "Press one handle forward from chest height. Keep the trunk still.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 10
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-landmine-press--supported-incline-cable-press",
+                  "name": "Supported incline cable press",
+                  "cue": "Use a low incline and neutral handles. Stop if the shoulder feels unstable.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 10
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
         {
-          "id": "upper-a-facepull-hang-superset",
+          "id": "upper-a-facepull-grip-superset",
           "section": "main",
           "type": "superset",
           "schedule": "both",
@@ -523,37 +1127,135 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Light and controlled",
-              "notes": "Light, controlled; good for the left shoulder.",
+              "cue": "Pull the rope toward eye level with light tension and a comfortable elbow height.",
+              "notes": "",
               "tags": [
                 "shoulder"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "upper-a-face-pull--cable-face-pull",
+                  "name": "Cable face pull",
+                  "cue": "Pull the rope toward eye level with light tension and a comfortable elbow height.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 15,
+                    "max": 20
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-face-pull--band-face-pull",
+                  "name": "Band face pull",
+                  "cue": "Use light tension and keep ribs stacked as hands move toward your face.",
+                  "load": "band",
+                  "target": {
+                    "type": "reps",
+                    "min": 15,
+                    "max": 20
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-face-pull--low-cable-rear-delt-fly",
+                  "name": "Low cable rear-delt fly",
+                  "cue": "Sweep handles apart with soft elbows in a comfortable arc.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 15,
+                    "max": 20
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
-              "id": "upper-a-dead-hang",
-              "name": "Dead hang",
+              "id": "upper-a-grip-hold",
+              "name": "Plate pinch hold",
               "choices": [],
               "sets": 3,
               "target": {
-                "type": "max-seconds",
-                "min": 0,
-                "max": 0
+                "type": "seconds",
+                "min": 20,
+                "max": 30
               },
               "perSide": false,
-              "load": "bodyweight",
+              "load": "weight",
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Hang as long as you can",
-              "notes": "Grip and shoulder health.",
+              "cue": "Pinch matching plates at your sides with a light starting load.",
+              "notes": "",
               "tags": [
                 "grip",
                 "shoulder"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "upper-a-grip-hold--plate-pinch-hold",
+                  "name": "Plate pinch hold",
+                  "cue": "Pinch matching plates at your sides with a light starting load.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-grip-hold--dumbbell-static-hold",
+                  "name": "Dumbbell static hold",
+                  "cue": "Hold dumbbells by your sides with steady wrists and relaxed shoulders.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-grip-hold--suitcase-hold",
+                  "name": "Suitcase hold",
+                  "cue": "Hold one light dumbbell at your side and keep shoulders level.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -568,7 +1270,7 @@
           "exercises": [
             {
               "id": "upper-a-ez-bar-curl",
-              "name": "EZ-bar curl",
+              "name": "Standing cable curl",
               "choices": [],
               "sets": 2,
               "target": {
@@ -581,13 +1283,62 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "No swinging",
+              "cue": "Keep upper arms still and control the return.",
               "notes": "",
               "tags": [
                 "arms"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 2,
+              "variants": [
+                {
+                  "id": "upper-a-ez-bar-curl--standing-cable-curl",
+                  "name": "Standing cable curl",
+                  "cue": "Keep upper arms still and control the return.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-ez-bar-curl--alternating-dumbbell-curl",
+                  "name": "Alternating dumbbell curl",
+                  "cue": "Keep elbows quiet and turn the palms up gradually.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-ez-bar-curl--seated-dumbbell-curl",
+                  "name": "Seated dumbbell curl",
+                  "cue": "Curl both dumbbells smoothly with your back supported.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "upper-a-rope-pushdown",
@@ -604,13 +1355,62 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Lock elbows at your sides",
+              "cue": "Keep elbows at your sides and extend smoothly.",
               "notes": "",
               "tags": [
                 "arms"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 2,
+              "variants": [
+                {
+                  "id": "upper-a-rope-pushdown--rope-pushdown",
+                  "name": "Rope pushdown",
+                  "cue": "Keep elbows at your sides and extend smoothly.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-rope-pushdown--v-bar-pushdown",
+                  "name": "V-bar pushdown",
+                  "cue": "Set wrists comfortably and move at the elbows.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-a-rope-pushdown--straight-bar-pushdown",
+                  "name": "Straight-bar pushdown",
+                  "cue": "Keep your shoulders quiet and extend without leaning.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -620,15 +1420,37 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Cardio",
+          "name": "Incline walk",
           "minutes": [
             20,
             30
           ],
-          "cue": "Easy, conversational pace",
-          "choices": [
-            "Incline walk",
-            "Bike"
+          "cue": "Choose a comfortable grade and walk at a conversational pace.",
+          "choices": [],
+          "variants": [
+            {
+              "id": "upper-a-finisher-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "upper-a-finisher-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "upper-a-finisher-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "upper-a-finisher-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -658,15 +1480,40 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Warm-up cardio",
+          "name": "Bike",
           "minutes": [
             5,
             5
           ],
-          "cue": "Easy pace, just get warm",
-          "choices": [
-            "Bike",
-            "Incline walk"
+          "cue": "Pedal smoothly at an easy, conversational effort.",
+          "choices": [],
+          "previous": [
+            "Cycling"
+          ],
+          "variants": [
+            {
+              "id": "lower-b-warmup-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "lower-b-warmup-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "lower-b-warmup-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "lower-b-warmup-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -698,32 +1545,81 @@
           "logPain": true
         },
         {
-          "id": "lower-b-trap-bar-deadlift",
+          "id": "lower-b-hip-extension",
           "section": "main",
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Trap-bar deadlift",
+          "name": "Floor glute bridge",
           "choices": [],
           "sets": 4,
           "target": {
             "type": "reps",
-            "min": 4,
-            "max": 6
+            "min": 12,
+            "max": 15
           },
           "perSide": false,
-          "load": "weight",
+          "load": "bodyweight-plus",
           "rest": 120,
           "rampUpSets": true,
-          "tempo": null,
-          "cue": "Brace, push the floor away",
-          "notes": "Use high handles if your hip is irritated. No straps until the last set.",
+          "tempo": "2 s squeeze",
+          "cue": "Keep ribs down and stop at a straight hip line.",
+          "notes": "",
           "tags": [
             "lower back",
             "hamstrings"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 4,
+          "variants": [
+            {
+              "name": "Floor glute bridge",
+              "load": "bodyweight-plus",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 12,
+                "max": 15
+              },
+              "cue": "Keep ribs down and stop at a straight hip line.",
+              "notes": "",
+              "tempo": "2 s squeeze",
+              "id": "lower-b-hip-extension--floor-glute-bridge",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Cable pull-through",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Use a low cable, short hinge and light load. Stop before pinching.",
+              "notes": "",
+              "tempo": null,
+              "id": "lower-b-hip-extension--cable-pull-through",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Dumbbell hip thrust",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Support the upper back and lift without arching.",
+              "notes": "",
+              "tempo": "2 s squeeze",
+              "id": "lower-b-hip-extension--dumbbell-hip-thrust",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-b-rdl",
@@ -731,7 +1627,7 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Romanian deadlift",
+          "name": "Light dumbbell Romanian deadlift",
           "choices": [],
           "sets": 3,
           "target": {
@@ -744,14 +1640,63 @@
           "rest": 120,
           "rampUpSets": false,
           "tempo": "3 s down",
-          "cue": "Hip-width stance, stop before the pinch",
-          "notes": "Hip-width stance; stop before the pinch. Optional 2 s pause in the stretch.",
+          "cue": "Soft knees, weights close. Only hinge as far as comfortable.",
+          "notes": "",
           "tags": [
             "hamstrings",
             "glutes"
           ],
           "toFailureLastSet": false,
-          "logPain": true
+          "logPain": true,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Light dumbbell Romanian deadlift",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 10
+              },
+              "cue": "Soft knees, weights close. Only hinge as far as comfortable.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-b-rdl--light-dumbbell-romanian-deadlift",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Wall-tap hip hinge",
+              "load": "bodyweight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "cue": "Stand just in front of a wall and gently tap it with your hips.",
+              "notes": "",
+              "tempo": null,
+              "id": "lower-b-rdl--wall-tap-hip-hinge",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Standing cable hip extension",
+              "load": "weight",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "cue": "Hold a support and move the leg back without arching.",
+              "notes": "",
+              "tempo": null,
+              "id": "lower-b-rdl--standing-cable-hip-extension",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-b-backext-curl-superset",
@@ -764,35 +1709,81 @@
           "exercises": [
             {
               "id": "lower-b-back-extension",
-              "name": "45° back extension",
+              "name": "Bird dog",
               "choices": [],
               "sets": 3,
               "target": {
                 "type": "reps",
-                "min": 10,
-                "max": 15
+                "min": 6,
+                "max": 8
               },
-              "perSide": false,
-              "load": "weight",
+              "perSide": true,
+              "load": "bodyweight",
               "rest": 75,
               "rampUpSets": false,
-              "tempo": "2 s hold at the top",
-              "cue": "Hold a plate, 2 s squeeze at the top",
-              "notes": "Hold a plate. Lower back and glutes.",
+              "tempo": "2 s hold",
+              "cue": "Reach opposite arm and leg long. Keep hips level.",
+              "notes": "",
               "tags": [
                 "lower back",
                 "glutes"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "name": "Bird dog",
+                  "load": "bodyweight",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 6,
+                    "max": 8
+                  },
+                  "cue": "Reach opposite arm and leg long. Keep hips level.",
+                  "notes": "",
+                  "tempo": "2 s hold",
+                  "id": "lower-b-back-extension--bird-dog",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Quadruped leg reach",
+                  "load": "bodyweight",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 10
+                  },
+                  "cue": "Slide one foot back. Keep the trunk still.",
+                  "notes": "",
+                  "tempo": null,
+                  "id": "lower-b-back-extension--quadruped-leg-reach",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Prone leg lift",
+                  "load": "bodyweight",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 8,
+                    "max": 10
+                  },
+                  "cue": "Lift one leg slightly without arching. Stop if uncomfortable.",
+                  "notes": "",
+                  "tempo": null,
+                  "id": "lower-b-back-extension--prone-leg-lift",
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "lower-b-leg-curl",
               "name": "Seated leg curl",
-              "choices": [
-                "Seated leg curl",
-                "Lying leg curl"
-              ],
+              "choices": [],
               "sets": 3,
               "target": {
                 "type": "reps",
@@ -804,43 +1795,141 @@
               "rest": 75,
               "rampUpSets": false,
               "tempo": "3 s down",
-              "cue": "Slow lowering",
+              "cue": "Use the seated setup if available. Align knee and pivot.",
               "notes": "",
               "tags": [
                 "hamstrings"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "name": "Seated leg curl",
+                  "load": "weight",
+                  "perSide": false,
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "cue": "Use the seated setup if available. Align knee and pivot.",
+                  "notes": "",
+                  "tempo": "3 s down",
+                  "id": "lower-b-leg-curl--seated-leg-curl",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Lying leg curl",
+                  "load": "weight",
+                  "perSide": false,
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "cue": "Use the lying setup if available. Keep hips on the pad.",
+                  "notes": "",
+                  "tempo": "3 s down",
+                  "id": "lower-b-leg-curl--lying-leg-curl",
+                  "toFailureLastSet": false
+                },
+                {
+                  "name": "Supported standing cable curl",
+                  "load": "weight",
+                  "perSide": true,
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "cue": "Brace against a support with an ankle cuff. Keep the thigh still.",
+                  "notes": "",
+                  "tempo": "3 s down",
+                  "id": "lower-b-leg-curl--supported-standing-cable-curl",
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
         {
-          "id": "lower-b-step-up",
+          "id": "lower-b-leg-accessory",
           "section": "main",
           "type": "exercise",
           "schedule": "both",
           "optional": true,
-          "name": "Step-up (knee-height box)",
+          "name": "Stationary split squat",
           "choices": [],
           "sets": 2,
           "target": {
             "type": "reps",
-            "min": 10,
-            "max": 10
+            "min": 8,
+            "max": 12
           },
           "perSide": true,
-          "load": "weight",
+          "load": "bodyweight-plus",
           "rest": 60,
           "rampUpSets": false,
-          "tempo": null,
-          "cue": "Drive through the heel",
+          "tempo": "3 s down",
+          "cue": "Keep both feet on the floor. Hold a support if needed.",
           "notes": "",
           "tags": [
             "quads",
             "glutes"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": true,
+          "oldPerSide": true,
+          "oldSets": 2,
+          "variants": [
+            {
+              "name": "Stationary split squat",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "cue": "Keep both feet on the floor. Hold a support if needed.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-b-leg-accessory--stationary-split-squat",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Reverse lunge",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 10
+              },
+              "cue": "Step back under control. Stay within a pinch-free range.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-b-leg-accessory--reverse-lunge",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Leg press",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Keep your pelvis against the pad. Stop before any hip pinch.",
+              "notes": "",
+              "tempo": "3 s down",
+              "id": "lower-b-leg-accessory--leg-press",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-b-seated-calf-raise",
@@ -848,7 +1937,7 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Seated calf raise",
+          "name": "Seated dumbbell calf raise",
           "choices": [],
           "sets": 3,
           "target": {
@@ -860,14 +1949,63 @@
           "load": "weight",
           "rest": 60,
           "rampUpSets": false,
-          "tempo": null,
-          "cue": "Slow, full stretch",
-          "notes": "Slow; trains the soleus (the lower calf).",
+          "tempo": "3 s down, pause comfortably, 1 s up",
+          "cue": "Sit on a bench with weights just above the knees.",
+          "notes": "",
           "tags": [
             "calves"
           ],
           "toFailureLastSet": false,
-          "logPain": true
+          "logPain": true,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Seated dumbbell calf raise",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 12,
+                "max": 15
+              },
+              "cue": "Sit on a bench with weights just above the knees.",
+              "notes": "",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "id": "lower-b-seated-calf-raise--seated-dumbbell-calf-raise",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Bent-knee calf raise",
+              "load": "bodyweight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 15,
+                "max": 20
+              },
+              "cue": "Use a hand support and hold a shallow bend throughout.",
+              "notes": "",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "id": "lower-b-seated-calf-raise--bent-knee-calf-raise",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Single-leg seated calf raise",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Rest the load on the working thigh, clear of the kneecap.",
+              "notes": "",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "id": "lower-b-seated-calf-raise--single-leg-seated-calf-raise",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-b-crunch-pallof-superset",
@@ -880,7 +2018,7 @@
           "exercises": [
             {
               "id": "lower-b-cable-crunch",
-              "name": "Cable crunch",
+              "name": "Light kneeling cable crunch",
               "choices": [],
               "sets": 3,
               "target": {
@@ -893,17 +2031,66 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Curl ribs to pelvis",
-              "notes": "Abs.",
+              "cue": "Use a light load and bring ribs toward pelvis through a short, controlled range.",
+              "notes": "",
               "tags": [
                 "abs"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "lower-b-cable-crunch--light-kneeling-cable-crunch",
+                  "name": "Light kneeling cable crunch",
+                  "cue": "Use a light load and bring ribs toward pelvis through a short, controlled range.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 15
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-b-cable-crunch--light-pulldown-station-crunch",
+                  "name": "Light pulldown-station crunch",
+                  "cue": "Kneel in front of a compatible high pulley with a rope and use a short controlled curl.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 15
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-b-cable-crunch--short-range-mat-curl-up",
+                  "name": "Short-range mat curl-up",
+                  "cue": "Keep your neck relaxed and lift the shoulder blades slightly.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 15
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "lower-b-pallof-press",
-              "name": "Pallof press",
+              "name": "Standing cable Pallof press",
               "choices": [],
               "sets": 3,
               "target": {
@@ -916,13 +2103,62 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Resist the pull, don't rotate",
-              "notes": "Anti-rotation.",
+              "cue": "Press straight ahead and keep your ribs and hips facing forward.",
+              "notes": "",
               "tags": [
                 "abs"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": true,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "lower-b-pallof-press--standing-cable-pallof-press",
+                  "name": "Standing cable Pallof press",
+                  "cue": "Press straight ahead and keep your ribs and hips facing forward.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 10
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-b-pallof-press--half-kneeling-cable-pallof-press",
+                  "name": "Half-kneeling cable Pallof press",
+                  "cue": "Keep your torso upright as your hands move away from your chest.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 10
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "lower-b-pallof-press--standing-band-pallof-press",
+                  "name": "Standing band Pallof press",
+                  "cue": "Anchor the band at chest height and resist turning as you press.",
+                  "load": "band",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 10
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -945,13 +2181,62 @@
           "rest": 30,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Hips high, body in a straight line",
-          "notes": "School version addition.",
+          "cue": "Stack shoulders and hips over your forearm.",
+          "notes": "",
           "tags": [
             "abs"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": true,
+          "oldSets": 2,
+          "variants": [
+            {
+              "id": "lower-b-side-plank--side-plank",
+              "name": "Side plank",
+              "cue": "Stack shoulders and hips over your forearm.",
+              "load": "bodyweight",
+              "target": {
+                "type": "seconds",
+                "min": 30,
+                "max": 45
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "lower-b-side-plank--bent-knee-side-plank",
+              "name": "Bent-knee side plank",
+              "cue": "Keep knees bent and lift hips until your torso forms a straight line.",
+              "load": "bodyweight",
+              "target": {
+                "type": "seconds",
+                "min": 30,
+                "max": 45
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "lower-b-side-plank--incline-side-plank",
+              "name": "Incline side plank",
+              "cue": "Use a stable bench for forearm support and keep hips stacked.",
+              "load": "bodyweight",
+              "target": {
+                "type": "seconds",
+                "min": 30,
+                "max": 45
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "lower-b-finisher-cardio",
@@ -959,15 +2244,37 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Cardio",
+          "name": "Incline walk",
           "minutes": [
             20,
             30
           ],
-          "cue": "Easy, conversational pace",
-          "choices": [
-            "Incline walk",
-            "Bike"
+          "cue": "Choose a comfortable grade and walk at a conversational pace.",
+          "choices": [],
+          "variants": [
+            {
+              "id": "lower-b-finisher-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "lower-b-finisher-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "lower-b-finisher-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "lower-b-finisher-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -997,15 +2304,40 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Warm-up cardio",
+          "name": "Bike",
           "minutes": [
             5,
             5
           ],
-          "cue": "Easy pace, just get warm",
-          "choices": [
-            "Bike",
-            "Incline walk"
+          "cue": "Pedal smoothly at an easy, conversational effort.",
+          "choices": [],
+          "previous": [
+            "Cycling"
+          ],
+          "variants": [
+            {
+              "id": "upper-b-warmup-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "upper-b-warmup-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "upper-b-warmup-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "upper-b-warmup-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -1042,11 +2374,8 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Machine chest press",
-          "choices": [
-            "Machine chest press",
-            "Flat dumbbell press"
-          ],
+          "name": "Flat dumbbell press",
+          "choices": [],
           "sets": 3,
           "target": {
             "type": "reps",
@@ -1058,13 +2387,62 @@
           "rest": 120,
           "rampUpSets": true,
           "tempo": null,
-          "cue": "Controlled, chest maintenance",
-          "notes": "Chest maintenance.",
+          "cue": "Keep elbows slightly tucked and lower with control.",
+          "notes": "",
           "tags": [
             "chest"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "upper-b-chest-press--flat-dumbbell-press",
+              "name": "Flat dumbbell press",
+              "cue": "Keep elbows slightly tucked and lower with control.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-chest-press--seated-cable-chest-press",
+              "name": "Seated cable chest press",
+              "cue": "Use a supported bench between low pulleys. Keep elbows close and stop short of a deep stretch.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-chest-press--neutral-grip-dumbbell-floor-press",
+              "name": "Neutral-grip dumbbell floor press",
+              "cue": "Let your upper arms touch the floor gently before pressing.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 10
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "upper-b-one-arm-db-row",
@@ -1072,7 +2450,7 @@
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "One-arm dumbbell row",
+          "name": "Bench-supported one-arm dumbbell row",
           "choices": [],
           "sets": 3,
           "target": {
@@ -1085,14 +2463,63 @@
           "rest": 90,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "No straps, pull to the hip",
-          "notes": "No straps.",
+          "cue": "Brace a hand on the bench and keep your torso steady.",
+          "notes": "",
           "tags": [
             "back",
             "grip"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": true,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "upper-b-one-arm-db-row--bench-supported-one-arm-dumbbell-row",
+              "name": "Bench-supported one-arm dumbbell row",
+              "cue": "Brace a hand on the bench and keep your torso steady.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-one-arm-db-row--chest-supported-one-arm-dumbbell-row",
+              "name": "Chest-supported one-arm dumbbell row",
+              "cue": "Use an incline bench and pull your elbow toward your ribs.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-one-arm-db-row--seated-single-arm-cable-row",
+              "name": "Seated single-arm cable row",
+              "cue": "Keep chest facing forward and pull to the lower ribs.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "upper-b-neutral-grip-pulldown",
@@ -1113,16 +2540,65 @@
           "rest": 90,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Full stretch at the top",
+          "cue": "Bring elbows down with a steady torso.",
           "notes": "",
           "tags": [
             "back"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "upper-b-neutral-grip-pulldown--neutral-grip-lat-pulldown",
+              "name": "Neutral-grip lat pulldown",
+              "cue": "Bring elbows down with a steady torso.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-neutral-grip-pulldown--close-neutral-grip-lat-pulldown",
+              "name": "Close neutral-grip lat pulldown",
+              "cue": "Keep the handle in front and guide elbows toward your sides.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-neutral-grip-pulldown--single-arm-cable-pulldown",
+              "name": "Single-arm cable pulldown",
+              "cue": "Set the pulley high and pull your elbow down toward your side.",
+              "load": "weight",
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
-          "id": "upper-b-lateral-abwheel-superset",
+          "id": "upper-b-lateral-core-superset",
           "section": "main",
           "type": "superset",
           "schedule": "both",
@@ -1145,36 +2621,134 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Light; stop if the shoulder feels unstable",
-              "notes": "Light; stop if the left shoulder feels unstable.",
+              "cue": "Lift slightly forward of your side and stop at a comfortable height.",
+              "notes": "",
               "tags": [
                 "shoulder"
               ],
               "toFailureLastSet": false,
-              "logPain": true
+              "logPain": true,
+              "oldPerSide": true,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "upper-b-cable-lateral-raise--single-arm-cable-lateral-raise",
+                  "name": "Single-arm cable lateral raise",
+                  "cue": "Lift slightly forward of your side and stop at a comfortable height.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 12,
+                    "max": 20
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-cable-lateral-raise--seated-dumbbell-lateral-raise",
+                  "name": "Seated dumbbell lateral raise",
+                  "cue": "Raise both arms smoothly with soft elbows.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 12,
+                    "max": 20
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-cable-lateral-raise--band-lateral-raise",
+                  "name": "Band lateral raise",
+                  "cue": "Use light tension and stop where your shoulders feel steady.",
+                  "load": "band",
+                  "target": {
+                    "type": "reps",
+                    "min": 12,
+                    "max": 20
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
-              "id": "upper-b-ab-wheel",
-              "name": "Ab wheel rollout (kneeling)",
+              "id": "upper-b-trunk-control",
+              "name": "Dead bug",
               "choices": [],
               "sets": 3,
               "target": {
                 "type": "reps",
                 "min": 6,
-                "max": 12
+                "max": 10
               },
-              "perSide": false,
+              "perSide": true,
               "load": "bodyweight",
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Brace; stop before your lower back sags",
+              "cue": "Lower opposite arm and leg while keeping your ribs and pelvis steady.",
               "notes": "",
               "tags": [
                 "abs"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 3,
+              "variants": [
+                {
+                  "id": "upper-b-trunk-control--dead-bug",
+                  "name": "Dead bug",
+                  "cue": "Lower opposite arm and leg while keeping your ribs and pelvis steady.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "reps",
+                    "min": 6,
+                    "max": 10
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-trunk-control--forearm-plank",
+                  "name": "Forearm plank",
+                  "cue": "Brace gently and breathe steadily with ribs over pelvis.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 40
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-trunk-control--incline-forearm-plank",
+                  "name": "Incline forearm plank",
+                  "cue": "Use a stable bench and keep a straight line from shoulders to heels.",
+                  "load": "bodyweight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 40
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -1217,7 +2791,7 @@
           "exercises": [
             {
               "id": "upper-b-hammer-curl",
-              "name": "Hammer curl",
+              "name": "Dumbbell hammer curl",
               "choices": [],
               "sets": 2,
               "target": {
@@ -1230,40 +2804,141 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Neutral grip, no swinging",
-              "notes": "Also trains grip.",
+              "cue": "Keep palms facing inward and upper arms quiet.",
+              "notes": "",
               "tags": [
                 "arms",
                 "grip"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 2,
+              "previous": [
+                "Hammer curl"
+              ],
+              "variants": [
+                {
+                  "id": "upper-b-hammer-curl--dumbbell-hammer-curl",
+                  "name": "Dumbbell hammer curl",
+                  "cue": "Keep palms facing inward and upper arms quiet.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false,
+                  "previous": [
+                    "Hammer curl"
+                  ]
+                },
+                {
+                  "id": "upper-b-hammer-curl--rope-hammer-curl",
+                  "name": "Rope hammer curl",
+                  "cue": "Keep wrists neutral and lower smoothly.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-hammer-curl--seated-cross-body-hammer-curl",
+                  "name": "Seated cross-body hammer curl",
+                  "cue": "Bring each dumbbell toward the opposite side without rotating your torso.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "upper-b-triceps-extension",
-              "name": "Overhead cable extension",
-              "choices": [
-                "Overhead cable extension",
-                "Skull crusher"
-              ],
+              "name": "Cross-body cable triceps extension",
+              "choices": [],
               "sets": 2,
               "target": {
                 "type": "reps",
                 "min": 10,
                 "max": 12
               },
-              "perSide": false,
+              "perSide": true,
               "load": "weight",
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Use skull crusher if overhead bothers shoulder",
-              "notes": "Skull crusher if overhead bothers your left shoulder.",
+              "cue": "Keep your upper arm alongside your torso and extend across your body.",
+              "notes": "",
               "tags": [
                 "arms"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 2,
+              "variants": [
+                {
+                  "id": "upper-b-triceps-extension--cross-body-cable-triceps-extension",
+                  "name": "Cross-body cable triceps extension",
+                  "cue": "Keep your upper arm alongside your torso and extend across your body.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-triceps-extension--reverse-grip-cable-pushdown",
+                  "name": "Reverse-grip cable pushdown",
+                  "cue": "Use light load and steady wrists as you extend your elbows.",
+                  "load": "weight",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "upper-b-triceps-extension--seated-band-pushdown",
+                  "name": "Seated band pushdown",
+                  "cue": "Anchor above shoulder level and keep elbows close to your ribs.",
+                  "load": "band",
+                  "target": {
+                    "type": "reps",
+                    "min": 10,
+                    "max": 12
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             }
           ]
         },
@@ -1274,10 +2949,7 @@
           "schedule": "both",
           "optional": false,
           "name": "Plate pinch hold",
-          "choices": [
-            "Plate pinch hold",
-            "Wrist roller"
-          ],
+          "choices": [],
           "sets": 3,
           "target": {
             "type": "seconds",
@@ -1289,13 +2961,62 @@
           "rest": 45,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Pinch the plate, stay tall",
-          "notes": "Wrist roller alternative: 2 up-and-down per set.",
+          "cue": "Pinch matching plates at your sides with a light starting load.",
+          "notes": "",
           "tags": [
             "grip"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "upper-b-grip-finisher--plate-pinch-hold",
+              "name": "Plate pinch hold",
+              "cue": "Pinch matching plates at your sides with a light starting load.",
+              "load": "weight",
+              "target": {
+                "type": "seconds",
+                "min": 20,
+                "max": 30
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-grip-finisher--dumbbell-static-hold",
+              "name": "Dumbbell static hold",
+              "cue": "Hold dumbbells by your sides with steady wrists and relaxed shoulders.",
+              "load": "weight",
+              "target": {
+                "type": "seconds",
+                "min": 20,
+                "max": 30
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "upper-b-grip-finisher--suitcase-hold",
+              "name": "Suitcase hold",
+              "cue": "Hold one light dumbbell at your side and keep shoulders level.",
+              "load": "weight",
+              "target": {
+                "type": "seconds",
+                "min": 20,
+                "max": 30
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "upper-b-finisher-cardio",
@@ -1303,15 +3024,37 @@
           "type": "cardio",
           "schedule": "both",
           "optional": false,
-          "name": "Cardio",
+          "name": "Incline walk",
           "minutes": [
             20,
             30
           ],
-          "cue": "Easy, conversational pace",
-          "choices": [
-            "Incline walk",
-            "Bike"
+          "cue": "Choose a comfortable grade and walk at a conversational pace.",
+          "choices": [],
+          "variants": [
+            {
+              "id": "upper-b-finisher-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "upper-b-finisher-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "upper-b-finisher-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "upper-b-finisher-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -1341,15 +3084,37 @@
           "type": "cardio",
           "schedule": "holiday",
           "optional": false,
-          "name": "Easy cardio",
+          "name": "Incline walk",
           "minutes": [
             30,
             40
           ],
-          "cue": "Conversational pace",
-          "choices": [
-            "Incline walk",
-            "Cycling"
+          "cue": "Choose a comfortable grade and walk at a conversational pace.",
+          "choices": [],
+          "variants": [
+            {
+              "id": "tendon-day-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "tendon-day-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "tendon-day-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "tendon-day-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -1593,8 +3358,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Only as far as the left hip stays pinch-free",
-          "notes": "8 / side. Left hip: only as far as it stays pinch-free. Target: Hip rotation. Long hold (90 s) on the tendon day.",
+          "cue": "Move only within a pinch-free range.",
+          "notes": "Use hand support if useful.",
           "tags": [
             "mobility"
           ],
@@ -1620,8 +3385,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Squeeze rear glute; keep the left side gentle",
-          "notes": "Squeeze the glute of the back leg. Keep the left side gentle, since leaning back can pinch it. Target: Hip flexors. Long hold (90 s) on the tendon day.",
+          "cue": "Squeeze the rear glute gently. Avoid leaning back.",
+          "notes": "Stop before any pinch.",
           "tags": [
             "mobility"
           ],
@@ -1650,8 +3415,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Back flat, hinge from the hips",
-          "notes": "Seated or standing, back flat. Hinge from the hips; don't round your back. Target: Hamstrings. Long hold (90 s) on the tendon day.",
+          "cue": "Keep the back neutral and tip forward only slightly.",
+          "notes": "Stop at a mild stretch. Keep knees soft.",
           "tags": [
             "mobility"
           ],
@@ -1731,8 +3496,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Walk hands to each side",
-          "notes": "Walk your hands to each side. Target: Lats and lower back. Long hold (90 s) on the tendon day.",
+          "cue": "Keep hips in a comfortable range. Rest arms where supported.",
+          "notes": "Avoid forcing the shoulders forward.",
           "tags": [
             "mobility"
           ],
@@ -1758,8 +3523,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Left side light, shoulder height only",
-          "notes": "Right side normal; left side light, at shoulder height only. Target: Chest. Long hold (90 s) on the tendon day.",
+          "cue": "Keep the arm at or below shoulder height. Use a gentle range.",
+          "notes": "Skip if the shoulder feels unstable.",
           "tags": [
             "mobility"
           ],
@@ -1767,16 +3532,13 @@
           "logPain": false
         },
         {
-          "id": "tendon-day-dead-hang-or-wrist-stretch",
+          "id": "tendon-day-wrist-mobility",
           "section": "main",
           "type": "exercise",
           "schedule": "holiday",
           "optional": false,
-          "name": "Dead hang",
-          "choices": [
-            "Dead hang",
-            "Wrist flexor and extensor stretches"
-          ],
+          "name": "Gentle wrist mobility",
+          "choices": [],
           "sets": 1,
           "target": {
             "type": "seconds",
@@ -1788,8 +3550,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Relax into it, breathe slowly",
-          "notes": "Or wrist flexor and extensor stretches (if no bar at home). Target: Shoulders and forearms. Long hold (90 s) on the tendon day.",
+          "cue": "Alternate gentle wrist flexion and extension. Breathe easily.",
+          "notes": "Stay in a comfortable range.",
           "tags": [
             "mobility"
           ],
@@ -1815,15 +3577,40 @@
           "type": "cardio",
           "schedule": "holiday",
           "optional": false,
-          "name": "Warm-up cardio",
+          "name": "Bike",
           "minutes": [
             5,
             5
           ],
-          "cue": "Easy pace, just get warm",
-          "choices": [
-            "Bike",
-            "Incline walk"
+          "cue": "Pedal smoothly at an easy, conversational effort.",
+          "choices": [],
+          "previous": [
+            "Cycling"
+          ],
+          "variants": [
+            {
+              "id": "weak-point-warmup-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "weak-point-warmup-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "weak-point-warmup-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "weak-point-warmup-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -1888,11 +3675,8 @@
           "type": "exercise",
           "schedule": "holiday",
           "optional": false,
-          "name": "Single-leg hip thrust",
-          "choices": [
-            "Single-leg hip thrust",
-            "B-stance hip thrust"
-          ],
+          "name": "Single-leg glute bridge",
+          "choices": [],
           "sets": 3,
           "target": {
             "type": "reps",
@@ -1900,17 +3684,66 @@
             "max": 12
           },
           "perSide": true,
-          "load": "weight",
+          "load": "bodyweight",
           "rest": 150,
           "rampUpSets": true,
           "tempo": null,
-          "cue": "Drive through the heel, squeeze at the top",
-          "notes": "Glutes.",
+          "cue": "Keep hips level and stop before the back arches.",
+          "notes": "",
           "tags": [
             "glutes"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": true,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Single-leg glute bridge",
+              "load": "bodyweight",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "cue": "Keep hips level and stop before the back arches.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-single-leg-hip-thrust--single-leg-glute-bridge",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "B-stance hip thrust",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "cue": "Use the front foot for support and drive with the near heel.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-single-leg-hip-thrust--b-stance-hip-thrust",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Single-leg hip thrust",
+              "load": "bodyweight",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 12
+              },
+              "cue": "Use a stable bench. Keep the pelvis level.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-single-leg-hip-thrust--single-leg-hip-thrust",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "weak-point-single-leg-calf-raise",
@@ -1918,7 +3751,7 @@
           "type": "exercise",
           "schedule": "holiday",
           "optional": false,
-          "name": "Single-leg calf raise on a step",
+          "name": "Supported single-leg calf raise",
           "choices": [],
           "sets": 3,
           "target": {
@@ -1927,18 +3760,67 @@
             "max": 15
           },
           "perSide": true,
-          "load": "bodyweight",
+          "load": "bodyweight-plus",
           "rest": 75,
           "rampUpSets": false,
-          "tempo": "3 s down",
-          "cue": "Full range, slow lowering",
-          "notes": "Full range. Tendon focus.",
+          "tempo": "3 s down, pause comfortably, 1 s up",
+          "cue": "Use the floor and steady yourself with a hand.",
+          "notes": "",
           "tags": [
             "tendon",
             "calves"
           ],
           "toFailureLastSet": false,
-          "logPain": true
+          "logPain": true,
+          "oldPerSide": true,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Supported single-leg calf raise",
+              "load": "bodyweight-plus",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Use the floor and steady yourself with a hand.",
+              "notes": "",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "id": "weak-point-single-leg-calf-raise--supported-single-leg-calf-raise",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Standing calf raise",
+              "load": "bodyweight-plus",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Stand tall on level ground. Avoid bouncing.",
+              "notes": "",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "id": "weak-point-single-leg-calf-raise--standing-calf-raise",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Leg press calf raise",
+              "load": "weight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 10,
+                "max": 15
+              },
+              "cue": "Use only a secure foot position and keep knees soft.",
+              "notes": "",
+              "tempo": "3 s down, pause comfortably, 1 s up",
+              "id": "weak-point-single-leg-calf-raise--leg-press-calf-raise",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "weak-point-tibialis-raise",
@@ -1946,7 +3828,7 @@
           "type": "exercise",
           "schedule": "holiday",
           "optional": false,
-          "name": "Tibialis raise",
+          "name": "Wall tibialis raise",
           "choices": [],
           "sets": 2,
           "target": {
@@ -1959,13 +3841,62 @@
           "rest": 75,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Back to the wall, lift your toes",
-          "notes": "Back against a wall, lift your toes. Balances your calves and helps ankle health.",
+          "cue": "Lean on a wall, heels planted, lift toes.",
+          "notes": "",
           "tags": [
             "ankles"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 2,
+          "variants": [
+            {
+              "name": "Wall tibialis raise",
+              "load": "bodyweight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 15,
+                "max": 20
+              },
+              "cue": "Lean on a wall, heels planted, lift toes.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-tibialis-raise--wall-tibialis-raise",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Seated toe raise",
+              "load": "bodyweight",
+              "perSide": false,
+              "target": {
+                "type": "reps",
+                "min": 15,
+                "max": 20
+              },
+              "cue": "Lift the fronts of both feet and lower slowly.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-tibialis-raise--seated-toe-raise",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Band dorsiflexion",
+              "load": "band",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 12,
+                "max": 15
+              },
+              "cue": "Use a secure low anchor. Draw toes toward the shin.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-tibialis-raise--band-dorsiflexion",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "weak-point-back-extension",
@@ -1973,34 +3904,83 @@
           "type": "exercise",
           "schedule": "holiday",
           "optional": false,
-          "name": "Back extension (round, then straighten)",
+          "name": "Bird dog",
           "choices": [],
           "sets": 3,
           "target": {
             "type": "reps",
-            "min": 12,
-            "max": 15
+            "min": 6,
+            "max": 8
           },
-          "perSide": false,
+          "perSide": true,
           "load": "bodyweight",
           "rest": 75,
           "rampUpSets": false,
-          "tempo": null,
-          "cue": "Round down, then straighten up",
-          "notes": "Light. Trains the lower-back muscles directly.",
+          "tempo": "2 s hold",
+          "cue": "Reach opposite arm and leg long. Keep hips level.",
+          "notes": "",
           "tags": [
             "lower back"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "name": "Bird dog",
+              "load": "bodyweight",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 6,
+                "max": 8
+              },
+              "cue": "Reach opposite arm and leg long. Keep hips level.",
+              "notes": "",
+              "tempo": "2 s hold",
+              "id": "weak-point-back-extension--bird-dog",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Quadruped leg reach",
+              "load": "bodyweight",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 10
+              },
+              "cue": "Slide one foot back. Keep the trunk still.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-back-extension--quadruped-leg-reach",
+              "toFailureLastSet": false
+            },
+            {
+              "name": "Prone leg lift",
+              "load": "bodyweight",
+              "perSide": true,
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 10
+              },
+              "cue": "Lift one leg slightly without arching. Stop if uncomfortable.",
+              "notes": "",
+              "tempo": null,
+              "id": "weak-point-back-extension--prone-leg-lift",
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
-          "id": "weak-point-hanging-leg-raise",
+          "id": "weak-point-pelvic-curl",
           "section": "main",
           "type": "exercise",
           "schedule": "holiday",
           "optional": false,
-          "name": "Hanging leg raise",
+          "name": "Mat reverse crunch",
           "choices": [],
           "sets": 3,
           "target": {
@@ -2013,14 +3993,63 @@
           "rest": 75,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Curl your pelvis up",
+          "cue": "Exhale and gently curl your pelvis off the mat before lowering slowly.",
           "notes": "",
           "tags": [
             "abs",
             "grip"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": false,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "weak-point-pelvic-curl--mat-reverse-crunch",
+              "name": "Mat reverse crunch",
+              "cue": "Exhale and gently curl your pelvis off the mat before lowering slowly.",
+              "load": "bodyweight",
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "weak-point-pelvic-curl--bench-supported-reverse-crunch",
+              "name": "Bench-supported reverse crunch",
+              "cue": "Hold the bench beside your hips and curl your pelvis without swinging.",
+              "load": "bodyweight",
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "weak-point-pelvic-curl--captain-s-chair-knee-raise-with-pelvic-curl",
+              "name": "Captain’s-chair knee raise with pelvic curl",
+              "cue": "Support yourself on the pads and curl your pelvis gently at the top.",
+              "load": "bodyweight",
+              "target": {
+                "type": "reps",
+                "min": 8,
+                "max": 12
+              },
+              "perSide": false,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "weak-point-side-plank",
@@ -2041,13 +4070,62 @@
           "rest": 45,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Hips high, body in a straight line",
+          "cue": "Stack shoulders and hips over your forearm.",
           "notes": "",
           "tags": [
             "abs"
           ],
           "toFailureLastSet": false,
-          "logPain": false
+          "logPain": false,
+          "oldPerSide": true,
+          "oldSets": 3,
+          "variants": [
+            {
+              "id": "weak-point-side-plank--side-plank",
+              "name": "Side plank",
+              "cue": "Stack shoulders and hips over your forearm.",
+              "load": "bodyweight",
+              "target": {
+                "type": "seconds",
+                "min": 30,
+                "max": 45
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "weak-point-side-plank--bent-knee-side-plank",
+              "name": "Bent-knee side plank",
+              "cue": "Keep knees bent and lift hips until your torso forms a straight line.",
+              "load": "bodyweight",
+              "target": {
+                "type": "seconds",
+                "min": 30,
+                "max": 45
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            },
+            {
+              "id": "weak-point-side-plank--incline-side-plank",
+              "name": "Incline side plank",
+              "cue": "Use a stable bench for forearm support and keep hips stacked.",
+              "load": "bodyweight",
+              "target": {
+                "type": "seconds",
+                "min": 30,
+                "max": 45
+              },
+              "perSide": true,
+              "notes": "",
+              "tempo": null,
+              "toFailureLastSet": false
+            }
+          ]
         },
         {
           "id": "weak-point-grip-circuit",
@@ -2073,36 +4151,134 @@
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Heavy, walk tall",
-              "notes": "",
+              "cue": "Walk with a dumbbell in each hand and keep your stride steady.",
+              "notes": "Keep the load moderate. Stop if you lean or lose posture.",
               "tags": [
                 "grip"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 1,
+              "variants": [
+                {
+                  "id": "weak-point-farmers-carry--farmer-s-carry",
+                  "name": "Farmer's carry",
+                  "cue": "Walk with a dumbbell in each hand and keep your stride steady.",
+                  "load": "weight",
+                  "target": {
+                    "type": "meters",
+                    "min": 40,
+                    "max": 40
+                  },
+                  "perSide": false,
+                  "notes": "Keep the load moderate. Stop if you lean or lose posture.",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "weak-point-farmers-carry--suitcase-carry",
+                  "name": "Suitcase carry",
+                  "cue": "Walk with a light dumbbell on one side and keep shoulders level.",
+                  "load": "weight",
+                  "target": {
+                    "type": "meters",
+                    "min": 40,
+                    "max": 40
+                  },
+                  "perSide": true,
+                  "notes": "Keep the load moderate. Stop if you lean or lose posture.",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "weak-point-farmers-carry--dumbbell-carry-march",
+                  "name": "Dumbbell carry march",
+                  "cue": "March in place with light dumbbells and keep your torso steady.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": false,
+                  "notes": "Keep the load moderate. Stop if you lean or lose posture.",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
-              "id": "weak-point-wrist-roller",
-              "name": "Wrist roller",
+              "id": "weak-point-static-grip",
+              "name": "Plate pinch hold",
               "choices": [],
               "sets": 1,
               "target": {
-                "type": "updown",
-                "min": 1,
-                "max": 1
+                "type": "seconds",
+                "min": 20,
+                "max": 30
               },
               "perSide": false,
               "load": "weight",
               "rest": 60,
               "rampUpSets": false,
               "tempo": null,
-              "cue": "Up and down, slow and controlled",
-              "notes": "One trip up and down.",
+              "cue": "Pinch matching plates at your sides with a light starting load.",
+              "notes": "",
               "tags": [
                 "grip"
               ],
               "toFailureLastSet": false,
-              "logPain": false
+              "logPain": false,
+              "oldPerSide": false,
+              "oldSets": 1,
+              "variants": [
+                {
+                  "id": "weak-point-static-grip--plate-pinch-hold",
+                  "name": "Plate pinch hold",
+                  "cue": "Pinch matching plates at your sides with a light starting load.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "weak-point-static-grip--dumbbell-static-hold",
+                  "name": "Dumbbell static hold",
+                  "cue": "Hold dumbbells by your sides with steady wrists and relaxed shoulders.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": false,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                },
+                {
+                  "id": "weak-point-static-grip--suitcase-hold",
+                  "name": "Suitcase hold",
+                  "cue": "Hold one light dumbbell at your side and keep shoulders level.",
+                  "load": "weight",
+                  "target": {
+                    "type": "seconds",
+                    "min": 20,
+                    "max": 30
+                  },
+                  "perSide": true,
+                  "notes": "",
+                  "tempo": null,
+                  "toFailureLastSet": false
+                }
+              ]
             },
             {
               "id": "weak-point-finger-extensions",
@@ -2135,15 +4311,37 @@
           "type": "cardio",
           "schedule": "holiday",
           "optional": false,
-          "name": "Easy cardio",
+          "name": "Incline walk",
           "minutes": [
             30,
             40
           ],
-          "cue": "Easy, conversational pace",
-          "choices": [
-            "Incline walk",
-            "Bike"
+          "cue": "Choose a comfortable grade and walk at a conversational pace.",
+          "choices": [],
+          "variants": [
+            {
+              "id": "weak-point-cardio--incline-walk",
+              "name": "Incline walk",
+              "cue": "Choose a comfortable grade and walk at a conversational pace."
+            },
+            {
+              "id": "weak-point-cardio--bike",
+              "name": "Bike",
+              "cue": "Pedal smoothly at an easy, conversational effort.",
+              "previous": [
+                "Cycling"
+              ]
+            },
+            {
+              "id": "weak-point-cardio--elliptical",
+              "name": "Elliptical",
+              "cue": "Use an easy resistance and a comfortable stride."
+            },
+            {
+              "id": "weak-point-cardio--stairmaster",
+              "name": "StairMaster",
+              "cue": "Use a low step rate and light rail contact."
+            }
           ]
         },
         {
@@ -2240,8 +4438,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Only as far as the left hip stays pinch-free",
-          "notes": "8 / side. Left hip: only as far as it stays pinch-free. Target: Hip rotation.",
+          "cue": "Move only within a pinch-free range.",
+          "notes": "Use hand support if useful.",
           "tags": [
             "mobility"
           ],
@@ -2267,8 +4465,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Squeeze rear glute; keep the left side gentle",
-          "notes": "Squeeze the glute of the back leg. Keep the left side gentle, since leaning back can pinch it. Target: Hip flexors.",
+          "cue": "Squeeze the rear glute gently. Avoid leaning back.",
+          "notes": "Stop before any pinch.",
           "tags": [
             "mobility"
           ],
@@ -2297,8 +4495,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Back flat, hinge from the hips",
-          "notes": "Seated or standing, back flat. Hinge from the hips; don't round your back. Target: Hamstrings.",
+          "cue": "Keep the back neutral and tip forward only slightly.",
+          "notes": "Stop at a mild stretch. Keep knees soft.",
           "tags": [
             "mobility"
           ],
@@ -2378,8 +4576,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Walk hands to each side",
-          "notes": "Walk your hands to each side. Target: Lats and lower back.",
+          "cue": "Keep hips in a comfortable range. Rest arms where supported.",
+          "notes": "Avoid forcing the shoulders forward.",
           "tags": [
             "mobility"
           ],
@@ -2405,8 +4603,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Left side light, shoulder height only",
-          "notes": "Right side normal; left side light, at shoulder height only. Target: Chest.",
+          "cue": "Keep the arm at or below shoulder height. Use a gentle range.",
+          "notes": "Skip if the shoulder feels unstable.",
           "tags": [
             "mobility"
           ],
@@ -2414,16 +4612,13 @@
           "logPain": false
         },
         {
-          "id": "mobility-dead-hang-or-wrist-stretch",
+          "id": "mobility-wrist-mobility",
           "section": "main",
           "type": "exercise",
           "schedule": "both",
           "optional": false,
-          "name": "Dead hang",
-          "choices": [
-            "Dead hang",
-            "Wrist flexor and extensor stretches"
-          ],
+          "name": "Gentle wrist mobility",
+          "choices": [],
           "sets": 1,
           "target": {
             "type": "seconds",
@@ -2435,8 +4630,8 @@
           "rest": 5,
           "rampUpSets": false,
           "tempo": null,
-          "cue": "Relax into it, breathe slowly",
-          "notes": "Or wrist flexor and extensor stretches (if no bar at home). Target: Shoulders and forearms.",
+          "cue": "Alternate gentle wrist flexion and extension. Breathe easily.",
+          "notes": "Stay in a comfortable range.",
           "tags": [
             "mobility"
           ],

@@ -71,6 +71,8 @@ details>div{padding-bottom:12px}
 .back{min-height:44px;font-weight:600;color:var(--mute);margin-top:12px}
 .phead{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:14px 0 18px}
 .plist{list-style:none;margin:0;padding:0}
+.plist .spread{flex-wrap:wrap;gap:4px 10px}
+.plist .t{overflow-wrap:anywhere}
 .plist li{padding:12px 0;border-top:1px solid var(--line)}
 .plist .t{font-weight:600}.plist .d{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap}
 .sticky{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,var(--bg) 30%)}
@@ -96,6 +98,7 @@ details>div{padding-bottom:12px}
 .last b{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:600}
+.chips.swaps{gap:6px;margin:10px 0}.swaps .chip{max-width:100%;padding:7px 11px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .inputs.one{grid-template-columns:1fr}
@@ -186,36 +189,109 @@ function targetText(t, perSide) {
   return r + u + (perSide ? ' each side' : '');
 }
 const exLabel = ex => ex.name;
-function buildSteps(sess, sched) {
+const slot = x => x.slotId || x.id;
+const movement = st => st.ex || st.b;
+function resolveSlot(x, selected) {
+  if (!x.variants?.length) return x;
+  const v = x.variants.find(v => v.id === selected[x.id]) || x.variants[0];
+  return {...x, ...v, slotId:x.id, choices:[]};
+}
+function resolveBlock(b, selected) {
+  return b.exercises ? {...b, exercises:b.exercises.map(x=>resolveSlot(x,selected))} : resolveSlot(b,selected);
+}
+function buildSteps(sess, sched, variants={}, legacy=false) {
   const out = [];
-  for (const b of blocksFor(sess, sched)) {
-    if (b.type === 'note') { out.push({k:'note', b}); continue; }
-    if (b.type === 'cardio') { out.push({k:'cardio', b}); continue; }
-    const group = b.type === 'superset' || b.type === 'circuit';
-    const exs = group ? (b.exercises || []) : [b];
-    const n = group ? (b.rounds || 1) : (b.sets || 1);
-    for (let s = 1; s <= n; s++) {
-      for (const ex of exs) for (const side of (ex.perSide ? ['L','R'] : [null])) out.push({k:'work', b, ex, set:s, sets:n, side});
-      const rest = group ? (b.rest ?? D('restAccessory') ?? 75) : (b.rest ?? D('restAccessory') ?? 75);
-      if (rest > 0) out.push({k:'rest', secs:rest, b});
+  for (const raw of blocksFor(sess, sched)) {
+    const b = resolveBlock(raw, variants);
+    if (b.type === 'note' || b.type === 'cardio') { out.push({k:b.type,b}); continue; }
+    const exs = b.exercises || [b];
+    const n = b.rounds || (legacy ? b.oldSets : null) || b.sets || 1;
+    for (let s=1; s<=n; s++) {
+      for (const ex of exs) {
+        const split = legacy ? (ex.oldPerSide ?? ex.perSide) : ex.perSide;
+        for (const side of split ? ['L','R'] : [null]) out.push({k:'work',b,ex,set:s,sets:n,side});
+      }
+      const rest = b.rest ?? D('restAccessory') ?? 75;
+      if (rest>0) out.push({k:'rest',secs:rest,b,set:s});
     }
   }
-  return out.filter((st, i) => st.k !== 'rest' || (out[i+1] && out[i+1].k === 'work'));
+  return out.filter((st,i)=>st.k!=='rest'||out[i+1]?.k==='work');
+}
+const stepKey = st => [st.k,slot(movement(st)),st.set,st.side].join(':');
+const roundKey = st => [st.k,slot(movement(st)),st.set].join(':');
+function slotLocked(A, id) {
+  return Object.keys(A.entries).some(i=>slot(movement(A.steps[i]))===id);
+}
+function variantChips(ex, preview=false) {
+  if (!ex.variants?.length) return '';
+  const locked = !preview && (S.timer || slotLocked(S.active,slot(ex)));
+  if (locked) return '';
+  return '<div class="chips swaps">'+ex.variants.map(v=>`<button class="chip" data-variant="${esc(v.id)}" aria-pressed="${v.id===ex.id}">${esc(v.name)}</button>`).join('')+'</div>';
+}
+function rememberVariant(key,id){
+  LS.set('wp.variants',{...LS.get('wp.variants',{}),[key]:id});
+}
+// A previous plan stored only numeric indices. Retain old logged rows verbatim,
+// even when the replacement exercise has a different number of sides.
+function sessionSteps(A){
+  const steps=buildSteps(sessById(A.sessionId),A.log.schedule,A.variants);
+  if (!A.prior) return steps;
+  const out=[],seen=new Set();
+  for (const step of steps) {
+    const key=roundKey(step),old=A.prior[key];
+    if (!old) {out.push(step);continue}
+    if (seen.has(key)) continue;
+    seen.add(key);
+    for(const saved of old) out.push({...step,side:saved.side,prior:saved});
+    if (old.length===1 && old[0].side && step.ex?.perSide)
+      out.push({...step,side:old[0].side==='L'?'R':'L'});
+  }
+  return out;
+}
+function reindex(A, steps){
+  const from=A.steps[A.i], entries={}, indexes=new Map(steps.map((s,i)=>[stepKey(s),i]));
+  for (const [idx,e] of Object.entries(A.entries)) {
+    const i=indexes.get(stepKey(A.steps[idx]));
+    if (i==null || entries[i]) return false;
+    entries[i]=e;
+  }
+  let cursor=from?indexes.get(stepKey(from)):steps.length;
+  if(cursor==null) cursor=steps.findIndex(s=>roundKey(s)===roundKey(from));
+  if(cursor<0) cursor=steps.findIndex(s=>slot(movement(s))===slot(movement(from)));
+  if(cursor<0) return false;
+  Object.assign(A,{steps,entries,i:cursor});
+  return true;
+}
+function chooseVariant(id){
+  if (S.view==='preview' && !S.active){
+    for(const b of blocksFor(sessById(S.sel),S.schedule)) for(const ex of b.exercises||[b]){
+      if(ex.variants?.some(v=>v.id===id)){rememberVariant(ex.id,id);return render()}
+    }
+    return;
+  }
+  const A=S.active;
+  if (!A || S.view!=='play' || S.timer) return;
+  const ex=movement(cur()),key=slot(ex);
+  if (id===ex.id||!ex.variants?.some(v=>v.id===id)||slotLocked(A,key)) return;
+  const variants={...A.variants,[key]:id};
+  if(!reindex(A,sessionSteps({...A,variants})))return;
+  A.variants=variants;rememberVariant(key,id);enter();
 }
 function lastFor(id) {
+  const former = S.previous?.get(id);
   const skip = S.active && S.active.log.id;
   const L = S.logs.filter(l => l.id !== skip).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-  for (const l of L) { const s = (l.sets || []).filter(x => x.exerciseId === id && !x.skipped); if (s.length) return {log:l, sets:s}; }
+  for (const l of L) { const s = (l.sets || []).filter(x => !x.skipped && (x.exerciseId===id || (former && x.exerciseId===former.slot && former.names.includes(x.choice||x.exerciseName)))); if (s.length) return {log:l, sets:s}; }
   return null;
 }
 const lastSession = id => S.logs.filter(l => l.sessionId === id && l.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
 function entryText(e) {
   if (!e) return '';
   const p = [];
-  if (e.weightKg != null && (e.reps != null || e.meters != null)) p.push(fmtN(e.weightKg) + ' kg');
+  if (e.weightKg != null) p.push(fmtN(e.weightKg) + ' kg');
   if (e.reps != null) p.push((p.length ? '× ' : '') + e.reps + (p.length ? '' : ' reps'));
   if (e.meters != null) p.push((p.length ? '× ' : '') + e.meters + ' m');
-  if (e.seconds != null) p.push(e.seconds >= 120 ? Math.round(e.seconds/60) + ' min' : e.seconds + ' s');
+  if (e.seconds != null) p.push((p.length?'· ':'')+(e.seconds >= 120 ? Math.round(e.seconds/60) + ' min' : e.seconds + ' s'));
   if (e.side) p.push('(' + e.side + ')');
   return p.join(' ');
 }
@@ -358,18 +434,36 @@ function timerEnd(T) {
 /* ---------- session flow ---------- */
 function draft() {
   const A = S.active; if (!A) return LS.del('wp.active');
-  LS.set('wp.active', {log:A.log, i:A.i, entries:A.entries, choices:A.choices, sessionId:A.sessionId, finishing:S.view === 'done'});
+  LS.set('wp.active', {log:A.log, i:A.i, entries:A.entries, choices:A.choices, variants:A.variants, prior:A.prior, sessionId:A.sessionId, finishing:S.view === 'done'});
 }
 function restore() {
   const d = LS.get('wp.active', null); if (!d || !S.plan) return;
   const sess = sessById(d.sessionId); if (!sess) return LS.del('wp.active');
-  S.active = Object.assign(d, {steps: buildSteps(sess, d.log.schedule), form:{}});
+  const A={...d,form:{},choices:d.choices||{},variants:d.variants||{}};
+  if(!d.variants && S.plan.version>=3){
+    A.steps=buildSteps(sess,d.log.schedule,{},true);
+    A.prior={};
+    for(const st of A.steps){
+      const ex=movement(st),old=A.choices[slot(ex)];
+      const v=ex.variants?.find(v=>v.name===old||v.previous?.includes(old));
+      if(v)A.variants[slot(ex)]=v.id;
+    }
+    for(const [i,e] of Object.entries(A.entries)){
+      const st=A.steps[i];
+      (A.prior[roundKey(st)]??=[]).push(e);
+      const x=movement(st),v=x.variants?.find(v=>v.name===(e.choice||e.exerciseName)||v.previous?.includes(e.choice||e.exerciseName));
+      if(v)A.variants[slot(x)]=v.id;
+    }
+    if(!reindex(A,sessionSteps(A)))throw Error('Could not match the saved workout. Your draft is still on this device.');
+  }else A.steps=sessionSteps(A);
+  S.active=A;
 }
 function start(id) {
   unlockAudio(); wake();
   const sess = sessById(id), now = new Date();
   const log = {id:`${localDate(now)}-${id}-${now.getTime()}`, sessionId:id, sessionName:sess.name, schedule:S.schedule, date:localDate(now), startedAt:now.toISOString(), finishedAt:null, planVersion:S.plan.version || 1, notes:'', sets:[]};
-  S.active = {log, i:0, entries:{}, choices:{}, sessionId:id, steps:buildSteps(sess, S.schedule)};
+  const variants=LS.get('wp.variants',{});
+  S.active = {log,i:0,entries:{},choices:{},variants,sessionId:id,steps:buildSteps(sess,S.schedule,variants)};
   S.view = 'play'; enter();
 }
 const cur = () => S.active && S.active.steps[S.active.i];
@@ -399,7 +493,7 @@ function makeForm(st) {
   const le = pick(last && last.sets);
   const mine = Object.values(A.entries).filter(x => x.exerciseId === ex.id && !x.skipped);
   const recent = mine[mine.length - 1];
-  const f = {choice: (e && e.choice) || A.choices[ex.id] || (le && le.choice) || (ex.choices && ex.choices[0]) || null, rir:null, pain:null};
+  const f = {choice: ex.variants?.length ? null : (e && e.choice) || A.choices[ex.id] || (le && le.choice) || (ex.choices && ex.choices[0]) || null, rir:null, pain:null};
   if (e && !e.skipped) return Object.assign(f, {w:e.weightKg, r:e.reps, secs:e.seconds, m:e.meters, rir:e.rir, pain:e.pain});
   f.w = recent && recent.weightKg != null ? recent.weightKg : le && le.weightKg != null ? le.weightKg : (ex.load === 'bodyweight-plus' ? 0 : null);
   f.r = le && le.reps != null ? le.reps : recent && recent.reps != null ? recent.reps : t.max;
@@ -409,14 +503,14 @@ function makeForm(st) {
 }
 function entryBase(st, f) {
   const ex = st.k === 'cardio' ? st.b : st.ex;
-  return {exerciseId:ex.id, exerciseName:ex.name, choice:f.choice || null, set:st.set || 1, side:st.side || null, weightKg:null, reps:null, seconds:null, meters:null, rir:null, pain:null, skipped:false, at:new Date().toISOString()};
+  return {exerciseId:ex.id, slotId:slot(ex), exerciseName:ex.name, choice:f.choice || null, set:st.set || 1, side:st.side || null, weightKg:null, reps:null, seconds:null, meters:null, rir:null, pain:null, skipped:false, at:new Date().toISOString()};
 }
 function commit(extra) {
   const A = S.active, st = cur(), f = A.form || {};
-  if (st.k === 'note') return go(1);
+  if (st.k === 'note' || st.prior) return go(1);
   const e = entryBase(st, f);
   if (f.choice) A.choices[e.exerciseId] = f.choice;
-  if (st.k === 'cardio') e.seconds = (extra && extra.seconds) || Math.round((f.mins || 0) * 60);
+  if (st.k === 'cardio') e.seconds = extra?.seconds ?? Math.round((f.mins || 0) * 60);
   else {
     const ex = st.ex, t = ex.target || {};
     if (ex.load === 'weight' || ex.load === 'bodyweight-plus') e.weightKg = num(f.w);
@@ -429,6 +523,7 @@ function commit(extra) {
 }
 function skipSet() {
   const A = S.active, st = cur();
+  if(st.prior)return go(1);
   A.entries[A.i] = Object.assign(entryBase(st, A.form || {}), {skipped:true});
   let j = A.i + 1; if (A.steps[j] && A.steps[j].k === 'rest') j++;
   A.i = j; enter();
@@ -514,9 +609,11 @@ function vHome() {
 }
 function blockLine(b) {
   if (b.type === 'note') return `<li><p>${esc(b.text)}</p></li>`;
+  b=resolveBlock(b,LS.get('wp.variants',{}));
+  const chips=x=>S.active?'':variantChips(x,true);
   const tags = [b.optional ? '<span class="tag q">Optional</span>' : '', b.schedule === 'school' ? '<span class="tag q">School only</span>' : ''].join(' ');
-  if (b.type === 'cardio') return `<li><div class="spread"><span class="t">${esc(b.name)} ${tags}</span><span class="d">${b.minutes ? (b.minutes[0] === b.minutes[1] ? b.minutes[0] : b.minutes.join('–')) + ' min' : ''}</span></div>${b.cue ? `<p class="small mute">${esc(b.cue)}</p>` : ''}</li>`;
-  const one = ex => `<div class="spread"><span class="t">${esc(ex.choices && ex.choices.length ? ex.choices.join(' or ') : ex.name)}</span><span class="d">${b.type === 'exercise' ? ex.sets + ' × ' : ''}${esc(targetText(ex.target, ex.perSide))}</span></div>${ex.tempo ? `<p class="small">${esc(ex.tempo)}</p>` : ''}${ex.notes ? `<p class="small mute">${esc(ex.notes)}</p>` : ''}`;
+  if (b.type === 'cardio') return `<li><div class="spread"><span class="t">${esc(b.name)} ${tags}</span><span class="d">${b.minutes ? (b.minutes[0] === b.minutes[1] ? b.minutes[0] : b.minutes.join('–')) + ' min' : ''}</span></div>${chips(b)}${b.cue ? `<p class="small mute">${esc(b.cue)}</p>` : ''}</li>`;
+  const one = ex => `<div class="spread"><span class="t">${esc(ex.choices && ex.choices.length ? ex.choices.join(' or ') : ex.name)}</span><span class="d">${b.type === 'exercise' ? ex.sets + ' × ' : ''}${esc(targetText(ex.target, ex.perSide))}</span></div>${chips(ex)}${ex.tempo ? `<p class="small">${esc(ex.tempo)}</p>` : ''}${ex.notes ? `<p class="small mute">${esc(ex.notes)}</p>` : ''}`;
   if (b.type === 'exercise') return `<li>${tags ? `<p>${tags}</p>` : ''}${one(b)}</li>`;
   return `<li><p class="small mute">${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${b.rounds} rounds ${tags}</p>${(b.exercises || []).map(one).join('')}</li>`;
 }
@@ -525,6 +622,7 @@ function vPreview() {
   const part = (sec, name) => { const x = bl.filter(b => (b.section || 'main') === sec); return x.length ? `<p class="slabel">${name}</p><ul class="plist">${x.map(blockLine).join('')}</ul>` : ''; };
   return `<button class="back" data-go="home">‹ All workouts</button>
     <div class="phead" style="${pvars(s.id)}"><span class="plate big"></span><div><h1>${esc(s.name)}</h1><p class="mute">${esc(s.subtitle || '')}${s.minutes ? ' · about ' + s.minutes + ' min' : ''}</p>${l ? `<p class="small mute">Last done ${ago(l.startedAt)}</p>` : ''}</div></div>
+    <p class="small mute">Pick one option per movement. Your choices stay on this device. Logging or skipping a set locks that movement for this workout.</p>
     ${part('warmup', 'Warm-up')}${part('main', 'Workout')}${part('cooldown', 'Cool-down')}
     <div class="sticky" style="${pvars(s.id)}">${S.active ? `<button class="btn alt" data-act="resume">Resume ${esc(S.active.log.sessionName)} first</button>` : `<button class="btn" data-act="start">Start ${esc(s.name)}</button>`}</div>`;
 }
@@ -532,6 +630,7 @@ const stepper = (key, label, step, val) => `<div class="stp"><button data-inc="$
 const ring = (big, sub, cls) => `<div class="ringbox ${cls || ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-bg" cx="100" cy="100" r="90" fill="none" stroke-width="12"/><circle id="ringfg" class="ring-fg" cx="100" cy="100" r="90" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="0"/></svg><div class="c"><div class="num" id="tval">${big}</div><span>${sub}</span></div></div>`;
 function stepTitle(st) {
   if (!st) return '';
+  if(st.prior)return (st.prior.choice||st.prior.exerciseName)+' · saved set '+st.prior.set;
   if (st.k === 'work') return `${st.ex.name} · ${st.sets > 1 ? 'set ' + st.set + ' of ' + st.sets : ''}${st.side ? (st.side === 'L' ? ' left' : ' right') : ''}`;
   if (st.k === 'cardio') return st.b.name;
   return st.b.text || '';
@@ -548,6 +647,7 @@ function vPlay() {
 }
 function stage(st) {
   const A = S.active, f = A.form || {}, T = S.timer;
+  if(st.prior)return `<p class="kicker">Saved before update</p><h2>${esc(stepTitle(st))}</h2><p>${st.prior.skipped?'Skipped':esc(entryText(st.prior))}</p><button class="btn" data-act="done">Continue</button>`;
   if (st.k === 'rest') {
     const nx = A.steps[A.i + 1];
     const le = nx && nx.k === 'work' ? (lastFor(nx.ex.id) || {}).sets : null;
@@ -563,7 +663,7 @@ function stage(st) {
     for (let x = m[0]; x <= m[1]; x += 5) opts.push(x);
     if (T && T.mode === 'cardio') return `<p class="kicker">${esc(f.choice || '')}</p><h2 class="exname">${esc(b.name)}</h2>${ring(clock(T.total), 'left', '')}${b.cue ? `<p class="cue" style="text-align:center">${esc(b.cue)}</p>` : ''}<button class="btn alt" data-act="cardio-stop">Finish now</button>`;
     return `<p class="kicker">${b.section === 'warmup' ? 'Warm-up' : 'Cardio'}</p><h2 class="exname">${esc(b.name)}</h2>${b.cue ? `<p class="cue">${esc(b.cue)}</p>` : ''}
-      ${(b.choices || []).length ? `<div class="chips">${b.choices.map(c => `<button class="chip" data-choice="${esc(c)}" aria-pressed="${f.choice === c}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${variantChips(b)}${(b.choices || []).length ? `<div class="chips">${b.choices.map(c => `<button class="chip" data-choice="${esc(c)}" aria-pressed="${f.choice === c}">${esc(c)}</button>`).join('')}</div>` : ''}
       <div class="grp"><p>Minutes</p><div class="chips">${opts.map(x => `<button class="chip" data-set="mins" data-v="${x}" aria-pressed="${f.mins === x}">${x}</button>`).join('')}</div></div>
       <button class="btn" data-act="cardio-start">Start ${f.mins} min timer</button>
       <div class="minor"><button class="link" data-act="back">‹ Back</button><button class="link" data-act="done">Log without timer</button><button class="link" data-act="skipex">Skip</button></div>`;
@@ -571,29 +671,30 @@ function stage(st) {
   const ex = st.ex, t = ex.target || {type:'reps', min:1, max:1};
   const sec = st.b.section === 'warmup' ? 'Warm-up' : st.b.section === 'cooldown' ? 'Cool-down' : 'Workout';
   const mains = blocksFor(sessById(A.sessionId), A.log.schedule).filter(b => (b.section || 'main') === 'main' && b.type !== 'note');
-  const pos = mains.indexOf(st.b);
+  const pos = mains.findIndex(b=>b.id===slot(st.b));
   const last = lastFor(ex.id), le = last && (last.sets.find(x => x.set === st.set && x.side === st.side) || last.sets[last.sets.length - 1]);
-  const topped = last && t.type === 'reps' && (ex.load === 'weight' || ex.load === 'bodyweight-plus') && last.sets.every(x => x.reps != null && x.reps >= t.max);
+  const topped = last && last.sets.length===st.sets*(ex.perSide?2:1) && t.type === 'reps' && (ex.load === 'weight' || ex.load === 'bodyweight-plus') && last.sets.every(x => x.reps != null && x.reps >= t.max);
   const nx = A.steps[A.i + 1], restNext = nx && nx.k === 'rest' ? nx.secs : 0;
   const isLast = st.set === st.sets && st.side !== 'L';
   const head = `<p class="kicker">${sec}${pos >= 0 ? ` · exercise ${pos + 1} of ${mains.length}` : ''}${st.b.type === 'superset' ? ' · superset' : st.b.type === 'circuit' ? ' · circuit' : ''}${st.b.optional ? ' · optional' : ''}</p>
     <h2 class="exname">${esc(ex.name)}</h2>
-    ${(ex.choices || []).length ? `<div class="chips">${ex.choices.map(c => `<button class="chip" data-choice="${esc(c)}" aria-pressed="${f.choice === c}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${variantChips(ex)}${(ex.choices || []).length ? `<div class="chips">${ex.choices.map(c => `<button class="chip" data-choice="${esc(c)}" aria-pressed="${f.choice === c}">${esc(c)}</button>`).join('')}</div>` : ''}
     <p class="setline">${st.sets > 1 ? `${st.b.type === 'exercise' ? 'Set' : 'Round'} <b>${st.set}</b> of ${st.sets}` : ''}${st.side ? ` · <b>${st.side === 'L' ? 'Left' : 'Right'}</b>` : ''}</p>
     <p class="target">${esc(targetText(t, false))}${ex.toFailureLastSet && isLast ? ' · <b>to failure</b>' : ''}</p>
     ${ex.cue ? `<p class="cue">${esc(ex.cue)}</p>` : ''}${ex.tempo ? `<p class="note"><b>Tempo:</b> ${esc(ex.tempo)}</p>` : ''}
     ${ex.rampUpSets && st.set === 1 && st.side !== 'R' && !A.entries[A.i] ? `<p class="note">Do 2–3 lighter ramp-up sets first, then log your first working set.</p>` : ''}
-    ${topped && st.set === 1 ? `<p class="note"><b>Add weight:</b> you hit ${t.max} reps on every set last time.</p>` : ''}
+    ${topped && st.set === 1 ? `<p class="note"><b>Last session:</b> you reached ${t.max} reps on every set. Progress only if movement stayed comfortable and controlled.</p>` : ''}
     ${le ? `<p class="last">Last time (${dateLabel(last.log.startedAt)}): <b>${esc(entryText(le))}</b></p>` : ''}`;
   const tail = `<div class="minor"><button class="link" data-act="back">‹ Back</button><button class="link" data-act="skipset">Skip set</button><button class="link" data-act="skipex">Skip ${st.b.type === 'exercise' ? 'exercise' : st.b.type}</button></div>
     ${ex.notes ? `<details><summary>Notes</summary><div><p>${esc(ex.notes)}</p></div></details>` : ''}`;
-  const pain = ex.logPain && isLast ? `<div class="grp"><p>Pain during this exercise (0–10). Up to 3 is fine if it's gone by morning.</p><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v => `<button class="chip" data-set="pain" data-v="${v}" aria-pressed="${f.pain === v}">${v}</button>`).join('')}</div></div>` : '';
+  const pain = ex.logPain && isLast ? `<div class="grp"><p>Pain during this exercise (0–10). Stop for pain, pinching or instability.</p><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(v => `<button class="chip" data-set="pain" data-v="${v}" aria-pressed="${f.pain === v}">${v}</button>`).join('')}</div></div>` : '';
   if (t.type === 'seconds' || t.type === 'max-seconds') {
     if (T && (T.mode === 'lead' || T.mode === 'hold' || T.mode === 'up')) {
       const sub = T.mode === 'lead' ? 'get ready' : T.mode === 'up' ? 'holding' : 'hold';
       return head + ring(T.mode === 'lead' ? '3' : clock(T.mode === 'up' ? 0 : T.total), sub, '') + `<button class="btn alt" data-act="hold-stop">${T.mode === 'up' ? 'Stop' : 'Stop early'}</button>`;
     }
-    return head + `<div class="inputs one">${stepper('secs', t.type === 'seconds' ? 'seconds' : 'seconds (if you timed it yourself)', 5, f.secs)}</div>`
+    const weight=ex.load==='weight'||ex.load==='bodyweight-plus';
+    return head + `<div class="inputs ${weight?'':'one'}">${weight?stepper('w','kg',2.5,f.w):''}${stepper('secs', t.type === 'seconds' ? 'seconds' : 'seconds (if you timed it yourself)', 5, f.secs)}</div>`
       + pain + `<button class="btn" data-act="hold-start">Start ${t.type === 'seconds' ? f.secs + ' s hold' : 'stopwatch'}</button>`
       + `<button class="link" data-act="done">Log without timer</button>` + tail;
   }
@@ -673,7 +774,7 @@ function onInput(e) {
 }
 app.addEventListener('input', onInput);
 async function onClick(e) {
-  const t = e.target.closest('[data-act],[data-open],[data-go],[data-sched],[data-inc],[data-set],[data-jump],[data-choice],[data-del]');
+  const t = e.target.closest('[data-act],[data-open],[data-go],[data-sched],[data-inc],[data-set],[data-jump],[data-choice],[data-variant],[data-del]');
   if (!t) return;
   if (S.view === 'play') unlockAudio();
   const d = t.dataset, A = S.active;
@@ -686,6 +787,11 @@ async function onClick(e) {
     inp.value = fmtN(v); A.form[k] = v; onInput({target:inp}); return;
   }
   if (d.set) { const v = Number(d.v); A.form[d.set] = A.form[d.set] === v && d.set !== 'mins' ? null : v; return render(); }
+  if(d.variant){
+    chooseVariant(d.variant);
+    if(S.view==='preview')app.querySelector('[data-variant="'+d.variant+'"]')?.focus({preventScroll:true});
+    return;
+  }
   if (d.choice) { A.form.choice = d.choice; return render(); }
   if (d.jump) { S.sheet = null; A.i = Number(d.jump); return enter(); }
   if (d.del) { S.sheet = {type:'confirm', title:'Delete this workout?', text:'It will be removed from your history and your account. This cannot be undone.', ok:'Delete', run:() => { deleteLog(d.del); toast('Deleted'); }}; return render(); }
@@ -733,7 +839,21 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) {
 
 /* ---------- boot ---------- */
 fetch('plan.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(p => {
-  S.plan = p; restore();
+  S.plan=p; S.previous=new Map();
+  for(const s of p.sessions)for(const b of s.blocks)for(const x of b.exercises||[b])
+    for(const v of x.variants||[])S.previous.set(v.id,{slot:x.id,names:[v.name,...(v.previous||[])]});
+  // Derive a preference only from an unambiguous historical record.
+  const prefs=LS.get('wp.variants',{});
+  for(const log of [...S.logs].sort((a,b)=>b.startedAt.localeCompare(a.startedAt))){
+    for(const e of [...(log.sets||[])].reverse()){
+      if(e.skipped)continue;
+      for(const [id,info] of S.previous){
+        if(!prefs[info.slot] && (id===e.exerciseId || (info.slot===e.exerciseId && info.names.includes(e.choice||e.exerciseName))))prefs[info.slot]=id;
+      }
+    }
+  }
+  LS.set('wp.variants',prefs);
+  restore();
   if (S.active && LS.get('wp.active', {}).finishing) S.view = 'done';
   render();
 }).catch(err => { S.err = err.message; render(); });

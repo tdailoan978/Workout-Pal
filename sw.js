@@ -1,5 +1,5 @@
-/* Workout Player service worker. Template: b786358b28 is replaced by scripts/build_offline.py. */
-const VERSION = 'b786358b28';
+/* Workout Player service worker. Template: 60b9bcf2a4 is replaced by scripts/build_offline.py. */
+const VERSION = '60b9bcf2a4';
 const CACHE = 'workout-player-' + VERSION;
 const FONT_CACHE = 'workout-player-fonts-v1'; // kept across app versions on purpose
 const KEEP = new Set([CACHE, FONT_CACHE]);
